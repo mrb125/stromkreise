@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BLACKOUT — Stromkreise + Induktion, Klasse 10</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050c07; --bg2: #0d1f11; --bg3: #1a3320;
+      --acc: #00df96; --gold: #ffc857; --err: #ff6b6b; --orange: #ff8c42;
+      --txt: #e8f5e9; --txt2: #a5d6a7; --txt3: #6b9b7a;
+      --font-head: 'Exo 2', sans-serif;
+      --font-body: 'Nunito', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius: 12px; --radius-sm: 8px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--txt); font-family: var(--font-body); font-size: 15px; line-height: 1.6; min-height: 100vh; }
+    h1, h2, h3, h4 { font-family: var(--font-head); color: var(--acc); }
+    h1 { font-size: 2rem; } h2 { font-size: 1.5rem; } h3 { font-size: 1.2rem; } h4 { font-size: 1rem; }
+
+    /* Tab Bar */
+    .tab-bar { display: flex; gap: 4px; background: var(--bg2); padding: 8px 12px; overflow-x: auto; position: sticky; top: 0; z-index: 100; border-bottom: 2px solid var(--bg3); flex-wrap: wrap; }
+    .tab-btn { padding: 8px 16px; border: none; background: transparent; color: var(--txt2); font-family: var(--font-body); font-size: 14px; font-weight: 600; cursor: pointer; border-radius: var(--radius-sm); white-space: nowrap; transition: all .2s; }
+    .tab-btn:hover { background: var(--bg3); color: var(--txt); }
+    .tab-btn.active { background: var(--acc); color: var(--bg); }
+    .tab { display: none; padding: 24px; max-width: 1200px; margin: 0 auto; }
+    .tab.active { display: block; }
+
+    /* Cards */
+    .card { background: var(--bg2); border: 1px solid var(--bg3); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+    .card h3 { margin-bottom: 12px; }
+
+    /* Stunden Cards */
+    .stunde-card { background: var(--bg2); border: 1px solid var(--bg3); border-radius: var(--radius); margin-bottom: 24px; overflow: hidden; }
+    .stunde-header { background: linear-gradient(135deg, var(--bg3), var(--bg2)); padding: 16px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .stunde-nr { background: var(--acc); color: var(--bg); font-family: var(--font-head); font-weight: 700; font-size: 1.1rem; padding: 4px 12px; border-radius: var(--radius-sm); white-space: nowrap; }
+    .stunde-titel { font-family: var(--font-head); color: var(--txt); font-size: 1.15rem; flex: 1; }
+    .stunde-meta { color: var(--txt3); font-size: .85rem; }
+    .stunde-body { padding: 20px; }
+
+    /* Phase Table */
+    .phasen-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .9rem; }
+    .phasen-table th { background: var(--bg3); color: var(--acc); padding: 8px 12px; text-align: left; font-weight: 600; }
+    .phasen-table td { padding: 8px 12px; border-bottom: 1px solid var(--bg3); vertical-align: top; }
+    .phasen-table tr:last-child td { border-bottom: none; }
+
+    /* Aufgaben */
+    .aufgaben { margin: 12px 0; }
+    .aufgabe-block { background: var(--bg); border-left: 3px solid var(--acc); padding: 12px 16px; margin: 8px 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    .aufgabe-block.extension { border-left-color: var(--gold); }
+    .aufgabe-block.maintenance { border-left-color: var(--orange); }
+    .aufgabe-typ { font-family: var(--font-mono); font-size: .75rem; color: var(--acc); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+    .aufgabe-block.extension .aufgabe-typ { color: var(--gold); }
+    .aufgabe-block.maintenance .aufgabe-typ { color: var(--orange); }
+    blockquote { background: var(--bg); border-left: 3px solid var(--acc); padding: 12px 16px; margin: 8px 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-style: italic; color: var(--txt2); }
+
+    /* Tags */
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+    .tag { padding: 3px 10px; border-radius: 20px; font-size: .75rem; font-weight: 600; }
+    .tag.acc { background: rgba(0,223,150,.15); color: var(--acc); }
+    .tag.gold { background: rgba(255,200,87,.15); color: var(--gold); }
+    .tag.err { background: rgba(255,107,107,.15); color: var(--err); }
+    .tag.orange { background: rgba(255,140,66,.15); color: var(--orange); }
+
+    /* Lernziele */
+    .lernziele { margin: 12px 0; }
+    .lernziele h4 { color: var(--gold); margin-bottom: 6px; }
+    .lernziele ul { padding-left: 20px; }
+    .lernziele li { margin-bottom: 4px; color: var(--txt2); }
+
+    /* Material */
+    .material-box { background: var(--bg); border: 1px dashed var(--bg3); border-radius: var(--radius-sm); padding: 12px 16px; margin: 12px 0; }
+    .material-box h4 { color: var(--txt3); font-size: .85rem; margin-bottom: 6px; }
+
+    /* Grid */
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--bg3); }
+    th { color: var(--acc); font-weight: 600; background: var(--bg3); }
+
+    /* Score */
+    .score-grid { display: flex; gap: 16px; flex-wrap: wrap; margin: 16px 0; }
+    .score-item { background: var(--bg); border: 1px solid var(--bg3); border-radius: var(--radius-sm); padding: 16px; text-align: center; min-width: 120px; flex: 1; }
+    .score-zahl { font-family: var(--font-head); font-size: 2rem; font-weight: 700; display: block; }
+    .score-label { font-size: .8rem; color: var(--txt3); }
+
+    /* Status */
+    .status { font-weight: 700; }
+    .status.ok { color: var(--acc); }
+    .status.warn { color: var(--gold); }
+    .status.err { color: var(--err); }
+
+    /* Lehrermodus */
+    .lehrer-toggle { position: fixed; bottom: 20px; right: 20px; z-index: 200; background: var(--gold); color: var(--bg); border: none; padding: 10px 20px; border-radius: var(--radius); font-family: var(--font-body); font-weight: 700; cursor: pointer; font-size: .9rem; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+    .lehrer-toggle:hover { transform: scale(1.05); }
+    .loesung { display: none; background: rgba(255,200,87,.08); border: 1px solid var(--gold); border-radius: var(--radius-sm); padding: 12px 16px; margin-top: 8px; }
+    .loesung h4 { color: var(--gold); }
+    body.lehrer-mode .loesung { display: block; }
+
+    /* Arbeitsblatt Print */
+    .ab-card { background: var(--bg2); border: 1px solid var(--bg3); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; page-break-inside: avoid; }
+    .ab-header { border-bottom: 2px solid var(--acc); padding-bottom: 12px; margin-bottom: 16px; }
+    .ab-nr { font-family: var(--font-head); font-size: 1.4rem; color: var(--acc); }
+    .aufg { margin: 12px 0; }
+    .aufg-nr { display: inline-block; background: var(--acc); color: var(--bg); width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; font-weight: 700; font-size: .85rem; margin-right: 8px; vertical-align: top; }
+    .aufg-body { display: inline-block; width: calc(100% - 44px); vertical-align: top; }
+    .denkfrage { background: rgba(255,200,87,.08); border-left: 3px solid var(--gold); padding: 10px 14px; margin: 10px 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-style: italic; }
+
+    /* Klausur */
+    .klausur-header { text-align: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid var(--acc); }
+    .punkte { color: var(--gold); font-weight: 700; }
+
+    /* Akt-Divider */
+    .akt-divider { background: linear-gradient(135deg, var(--bg3), var(--bg2)); border: 2px solid var(--acc); border-radius: var(--radius); padding: 20px; margin: 32px 0 24px; text-align: center; }
+    .akt-divider h2 { font-size: 1.6rem; margin-bottom: 4px; }
+    .akt-divider p { color: var(--txt2); }
+
+    /* Checklist */
+    .checklist { list-style: none; padding: 0; }
+    .checklist li { padding: 8px 0; border-bottom: 1px solid var(--bg3); }
+    .checklist li::before { content: '☐ '; color: var(--acc); font-size: 1.1rem; }
+
+    /* Verlauf Arrow */
+    .verlauf-table td:first-child { font-family: var(--font-head); font-weight: 700; color: var(--acc); text-align: center; }
+
+    /* ── Diagnostik / Evidenz-Upgrade ── */
+    .poe-box { background: rgba(138,43,226,.08); border: 1px solid rgba(138,43,226,.3); border-left: 4px solid #8a2be2; border-radius: var(--radius-sm); padding: 14px 18px; margin: 12px 0; }
+    .poe-box h4 { color: #c084fc; margin-bottom: 6px; font-size: .95rem; }
+    .poe-predict { color: #c084fc; font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .5px; }
+
+    .hinge-box { background: rgba(0,191,255,.06); border: 1px solid rgba(0,191,255,.25); border-left: 4px solid #00bfff; border-radius: var(--radius-sm); padding: 14px 18px; margin: 12px 0; }
+    .hinge-box h4 { color: #00bfff; margin-bottom: 6px; font-size: .95rem; }
+    .hinge-options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; font-size: .85rem; }
+    .hinge-options span { padding: 4px 8px; background: var(--bg); border-radius: 4px; }
+    .hinge-traffic { margin-top: 8px; font-size: .82rem; }
+    .hinge-traffic .go { color: var(--acc); } .hinge-traffic .warn { color: var(--gold); } .hinge-traffic .stop { color: var(--err); }
+
+    .diagnostik-ref { background: rgba(255,200,87,.07); border: 1px dashed var(--gold); border-radius: var(--radius-sm); padding: 10px 14px; margin: 10px 0; font-size: .85rem; color: var(--gold); }
+    .rope-box { background: rgba(255,140,66,.07); border: 1px solid rgba(255,140,66,.25); border-left: 4px solid var(--orange); border-radius: var(--radius-sm); padding: 14px 18px; margin: 12px 0; }
+    .rope-box h4 { color: var(--orange); margin-bottom: 6px; }
+    .hilfe-ref { background: rgba(0,223,150,.05); border: 1px dashed rgba(0,223,150,.3); border-radius: var(--radius-sm); padding: 8px 14px; margin: 8px 0; font-size: .82rem; color: var(--txt3); }
+
+    /* ── Track Selector ── */
+    .track-selector { display: flex; gap: 8px; margin-bottom: 24px; background: var(--bg); border: 1px solid var(--bg3); border-radius: var(--radius); padding: 8px; align-items: center; }
+    .track-selector p { font-size: .85rem; color: var(--txt3); margin-right: 8px; white-space: nowrap; }
+    .track-btn { flex: 1; padding: 10px 16px; border: 2px solid transparent; border-radius: var(--radius-sm); font-family: var(--font-body); font-size: .9rem; font-weight: 700; cursor: pointer; transition: all .2s; background: var(--bg2); color: var(--txt2); }
+    .track-btn.blackout { border-color: var(--acc); }
+    .track-btn.glowup { border-color: #c084fc; }
+    .track-btn.blackout.active { background: var(--acc); color: var(--bg); }
+    .track-btn.glowup.active { background: #c084fc; color: var(--bg); }
+    /* Context boxes (block) */
+    .ctx-box { border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 12px; font-size: .9rem; line-height: 1.6; }
+    .ctx-blackout { background: rgba(0,223,150,.07); border-left: 3px solid var(--acc); }
+    .ctx-glowup   { background: rgba(192,132,252,.08); border-left: 3px solid #c084fc; display: none; }
+    /* Context spans (inline, for table cells) */
+    span.ctx-glowup { display: none; }
+    /* GLOW UP active */
+    body.track-glowup .ctx-glowup        { display: block; }
+    body.track-glowup .ctx-blackout      { display: none; }
+    body.track-glowup span.ctx-glowup   { display: inline; }
+    body.track-glowup span.ctx-blackout { display: none; }
+    body.track-glowup .track-btn.glowup.active   { background: #c084fc; color: var(--bg); }
+    body.track-glowup .track-btn.blackout        { background: var(--bg2); color: var(--txt2); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .tab { padding: 12px; }
+      .stunde-header { padding: 12px; }
+      .grid2, .grid3 { grid-template-columns: 1fr; }
+    }
+
+    /* Print */
+    @media print {
+      body { background: #fff; color: #111; font-size: 11pt; }
+      .tab-bar, .lehrer-toggle, .no-print { display: none !important; }
+      .tab { display: block !important; max-width: 100%; padding: 0; }
+      .card, .stunde-card, .ab-card { border: 1px solid #ccc; background: #fafafa; box-shadow: none; }
+      .stunde-header { background: #eee; }
+      .stunde-nr { background: #333; color: #fff; }
+      h1, h2, h3, h4, .acc, .tag.acc, .score-zahl { color: #007a55; }
+      .tag { border: 1px solid #999; background: #f0f0f0; color: #333; }
+      .aufgabe-block, blockquote { background: #f5f5f5; border-left-color: #007a55; }
+      th { background: #e0e0e0; color: #333; }
+      .phasen-table th { background: #e0e0e0; color: #007a55; }
+      a { color: #007a55; }
+      .loesung { border-color: #cc9900; background: #fffde7; }
+      .stunde-card { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Tab Bar -->
+<nav class="tab-bar no-print">
+  <button class="tab-btn active" data-tab="overview" onclick="showTab(this,'overview')">📋 Überblick</button>
+  <button class="tab-btn" data-tab="akt1" onclick="showTab(this,'akt1')">⚡ Akt 1: Netz</button>
+  <button class="tab-btn" data-tab="akt2" onclick="showTab(this,'akt2')">🧲 Akt 2: Kraftwerk</button>
+  <button class="tab-btn" data-tab="ab" onclick="showTab(this,'ab')">📝 Arbeitsblätter</button>
+  <button class="tab-btn" data-tab="klp" onclick="showTab(this,'klp')">🎯 Lehrplan</button>
+  <button class="tab-btn" data-tab="klausur" onclick="showTab(this,'klausur')">✏️ Klausur</button>
+  <button class="tab-btn" data-tab="material" onclick="showTab(this,'material')">📦 Material</button>
+  <button class="tab-btn" data-tab="diagnostik" onclick="showTab(this,'diagnostik')">🔬 Diagnostik</button>
+</nav>
+
+<button class="lehrer-toggle no-print" onclick="toggleLehrer()">👁 Lehrermodus</button>
+
+<!-- ==================== TAB: ÜBERBLICK ==================== -->
+<div class="tab active" id="tab-overview">
+  <h1 style="text-align:center; margin-bottom:4px;">⚡ BLACKOUT</h1>
+  <p style="text-align:center; color:var(--txt2); font-size:1.1rem; margin-bottom:24px;">Deine Stadt braucht Strom — Stromkreise + Induktion, Klasse 10</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>📋 Reiheninfos</h3>
+      <table>
+        <tr><td style="color:var(--txt3)">Thema</td><td>Stromkreise + Elektromagnetische Induktion</td></tr>
+        <tr><td style="color:var(--txt3)">Klasse</td><td>10, Gymnasium NRW</td></tr>
+        <tr><td style="color:var(--txt3)">Fach</td><td>Physik</td></tr>
+        <tr><td style="color:var(--txt3)">Dauer</td><td>12 Doppelstunden (~18 Zeitstunden)</td></tr>
+        <tr><td style="color:var(--txt3)">Methodik</td><td>Building Thinking Classrooms (Liljedahl)</td></tr>
+        <tr><td style="color:var(--txt3)">Leitfrage</td><td><em>Wie versorgen wir eine Stadt mit Strom — vom Stromkreis bis zum Kraftwerk?</em></td></tr>
+        <tr><td style="color:var(--txt3)">Kontext</td><td><strong>BLACKOUT</strong> — SuS sind Techniker-Teams der Stadtwerke</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>🧠 BTC-Prinzipien</h3>
+      <ul style="padding-left:20px;">
+        <li><strong>Zufallsgruppen</strong> (3er, neu jede Stunde)</li>
+        <li><strong>Vertikale Oberflächen</strong> (Whiteboards, Fenster)</li>
+        <li><strong>Kognitive Aktivierung</strong> vor Instruktion</li>
+        <li><strong>Aufgaben stehen</strong>, bevor erklärt wird</li>
+        <li><strong>Galerie-Rundgang</strong> vor Hefteintrag</li>
+        <li><strong>Lehrkraft fragt</strong>, gibt keine Antworten</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Zwei-Akte-Struktur -->
+  <div class="card" style="margin-top:16px;">
+    <h3>🎬 Zwei-Akte-Struktur</h3>
+    <div class="grid2" style="margin-top:12px;">
+      <div style="background:var(--bg); padding:16px; border-radius:var(--radius-sm); border-left:4px solid var(--acc);">
+        <h4 style="color:var(--acc);">Akt 1: Netz reparieren (DS 1–8)</h4>
+        <p style="color:var(--txt2); margin-top:4px;">Vom ersten Stromkreis bis zur gemischten Schaltung. Messen, berechnen, Fehler finden. Am Ende: Die Stadt hat wieder Strom — aber nur aus teuren Diesel-Aggregaten.</p>
+      </div>
+      <div style="background:var(--bg); padding:16px; border-radius:var(--radius-sm); border-left:4px solid var(--gold);">
+        <h4 style="color:var(--gold);">Akt 2: Kraftwerk bauen (DS 9–12)</h4>
+        <p style="color:var(--txt2); margin-top:4px;">Woher kommt Strom? Magnetismus, Induktion, 3D-Druck-Elektromotor. Am Ende: Die Stadt versorgt sich selbst — nachhaltig und bezahlbar.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verlaufsübersicht -->
+  <div class="card" style="margin-top:16px;">
+    <h3>📅 Verlaufsübersicht</h3>
+    <div style="overflow-x:auto;">
+      <table class="verlauf-table">
+        <thead><tr><th>DS</th><th>Missionstitel</th><th>Fachlicher Kern</th><th>Stadtplan</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Erste Hilfe — Notstrom fürs Krankenhaus</td><td>Geschlossener Stromkreis, Leiter/Nichtleiter</td><td>🏥 Krankenhaus</td></tr>
+          <tr><td>2</td><td>Wie viel Strom verträgt die Leitung?</td><td>Stromstärke I, Spannung U, Multimeter</td><td>🏘️ Wohnviertel</td></tr>
+          <tr><td>3</td><td>Der Flaschenhals im Netz</td><td>Ohmsches Gesetz U=R·I</td><td>🏭 Industrie</td></tr>
+          <tr><td>4</td><td>Die Weihnachtsbeleuchtung retten</td><td>Reihenschaltung, Maschenregel</td><td>🏛️ Altstadt</td></tr>
+          <tr><td>5</td><td>Notbeleuchtung für die Schule</td><td>Parallelschaltung, Knotenregel</td><td>🏫 Schulviertel</td></tr>
+          <tr><td>6</td><td>Das Stadtwerk-Puzzle</td><td>Gemischte Schaltungen</td><td>🏢 Südstadt</td></tr>
+          <tr><td>7</td><td>Wer bezahlt den Strom?</td><td>Leistung, Energie, Sicherheit</td><td>🏪 Gewerbe</td></tr>
+          <tr><td>8</td><td>Netz repariert — woher kommt der Strom?</td><td>Gesamtprojekt + Überleitung</td><td>⛽ Notstrom</td></tr>
+          <tr style="border-top:3px solid var(--gold);"><td>9</td><td>Unsichtbare Kräfte — Der Elektromagnet</td><td>Magnetfeld, Elektromagnet</td><td>🔌 Umspannwerk</td></tr>
+          <tr><td>10</td><td>Strom aus Bewegung — Faradays Entdeckung</td><td>Elektromagnetische Induktion</td><td>🌬️ Windpark</td></tr>
+          <tr><td>11</td><td>Das Herzstück — Wir bauen einen Motor</td><td>Elektromotor, 3D-Druck</td><td>⚙️ Kraftwerk</td></tr>
+          <tr><td>12</td><td>Die Stadt versorgt sich selbst — FINALE</td><td>Generator, Transformator, Energieversorgung</td><td>💡 <strong>Alles leuchtet</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TAB: AKT 1 ==================== -->
+<div class="tab" id="tab-akt1">
+  <h2>⚡ Akt 1: Stromkreise (DS 1–8)</h2>
+
+  <div class="track-selector">
+    <p>Euer Kontext:</p>
+    <button class="track-btn blackout active" onclick="setTrack('blackout')">⚡ BLACKOUT — Stadtwerk reparieren</button>
+    <button class="track-btn glowup" onclick="setTrack('glowup')">✨ GLOW UP — Licht im Alltag designen</button>
+  </div>
+
+  <div class="ctx-blackout ctx-box" style="margin-bottom:20px;">
+    <strong>Rahmen:</strong> Die Stadt liegt im Dunkeln. Ihr seid Techniker-Teams der Stadtwerke. Mission für Mission repariert ihr das Stromnetz.
+  </div>
+  <div class="ctx-glowup ctx-box" style="margin-bottom:20px;">
+    <strong>Rahmen:</strong> Von der kaputten LED bis zur Traumlocation — ihr designt euer eigenes Licht-Setup. Physik als Werkzeug, nicht als Pflicht.
+  </div>
+
+  <!-- DS 1 -->
+  <div class="stunde-card">
+    <div class="stunde-header">
+      <span class="stunde-nr">DS 1</span>
+      <span class="stunde-titel">Erste Hilfe — Notstrom fürs Krankenhaus</span>
+      <span class="stunde-meta">90 Min · Einstieg</span>
+    </div>
+    <div class="stunde-body">
+      <div class="ctx-blackout ctx-box"><strong>⚡ Kontext:</strong> Sturm hat die Hauptleitung gekappt. Die Intensivstation hat 45 Min Batteriepuffer. Baut SOFORT einen Notstromkreis!</div>
+      <div class="ctx-glowup ctx-box"><strong>✨ Kontext:</strong> Euer TikTok-Setup ist perfekt — Kamera geladen, Hintergrund fertig, Outfit sitzt. Aber das Ring Light ist tot. Bringt die LED zum Leuchten.</div>
+
+      <div class="lernziele">
+        <h4>🎯 Lernziele</h4>
+        <ul>
+          <li>Die SuS beschreiben den geschlossenen Stromkreis als Voraussetzung für Stromfluss.</li>
+          <li>Die SuS unterscheiden Leiter und Nichtleiter experimentell.</li>
+          <li>Die SuS verwenden Fachbegriffe: Stromquelle, Verbraucher, Leiter korrekt.</li>
+          <li>Die SuS zeichnen einfache Schaltpläne mit genormten Symbolen.</li>
+        </ul>
+      </div>
+
+      <table class="phasen-table">
+        <thead><tr><th>Phase</th><th>Zeit</th><th>Inhalt</th><th>Sozialform</th><th>Material</th></tr></thead>
+        <tbody>
+          <tr><td>🔥 Aktivierung</td><td>10'</td><td><strong>Launching Task:</strong> „Bringt die LED zum Leuchten. 10 Minuten. Regeln: Nichts kaputt machen, jede/r steckt einmal, wenn es leuchtet: Warum?"</td><td>Zufallsgruppen (3er)</td><td>Breadboard, Batterie, LED, Vorwiderstand</td></tr>
+          <tr><td>🧗 Hauptaufgabe</td><td>50'</td><td>Stromweg zeichnen (Pfeile) · Leiter/Nichtleiter testen (Tabelle) · LED umdrehen, R weglassen · Schaltzeichen lernen</td><td>Stehend, vertikal</td><td>Whiteboards, Materialproben</td></tr>
+          <tr><td>🔄 Konsolidierung</td><td>20'</td><td>Galerie-Rundgang (2 andere Boards besuchen) · Hefteintrag: 3 Erkenntnisse + 1 Schaltplan</td><td>Rundgang → Einzeln</td><td>Heft</td></tr>
+          <tr><td>🎯 Ausblick</td><td>10'</td><td><span class="ctx-blackout">„Intensivstation hat Licht! Aber der Arzt sagt: Wir müssen wissen, wie viel Strom fließt." → DS 2</span><span class="ctx-glowup">„Das Light leuchtet — aber es wird heiß. Wie viel Strom fließt da eigentlich?" → DS 2</span></td><td>Plenum</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <div class="material-box">
+        <h4>📦 Material pro Gruppe</h4>
+        <p>1 Breadboard · 1 Batteriehalter 4,5 V · 1 rote LED · 1 Vorwiderstand 220 Ω · Kabel · Materialproben (Büroklammer, Bleistiftmine, Gummi, Alufolie, Holzstab, Kupferdraht)</p>
+      </div>
+
+      <div class="diagnostik-ref">
+        📊 <strong>PRE-TEST:</strong> Ganz am Anfang — vor dem Launching Task → <strong>Concept Cartoon Diagnostik-Test</strong> (5 Min, Einzelarbeit, still). Einsammeln, NICHT besprechen! Vergleich mit Post-Test in DS 8. → Datei: <em>stromkreise-diagnostik.html</em>
+      </div>
+
+      <div class="rope-box">
+        <h4>🪢 Rope-Loop-Modell einführen (in Konsolidierung, 5')</h4>
+        <p>Großes Seil als Schleife. 1 SuS = Batterie (zieht am Seil), 1 SuS = Widerstand (bremst mit Händen), alle anderen = Elektronen im Draht. Alle stehen im Kreis, Seil durch alle Hände.<br>
+        <strong>Kernbotschaft:</strong> Das Seil (Elektronen) bewegt sich überall <em>gleichzeitig</em>. Es wird <em>nicht verbraucht</em> — Energie geht an der Bremse als Wärme ab.<br>
+        → Vollständige Anleitung + Grenzen des Modells: <em>stromkreise-diagnostik.html, Tab „Rope-Loop"</em></p>
+      </div>
+
+      <div class="poe-box">
+        <h4>🔮 POE vor dem Experiment</h4>
+        <p class="poe-predict">→ Predict (2 Min, Einzelarbeit, schriftlich):</p>
+        <p>„Die LED leuchtet. Jetzt drehen wir sie um (Pole vertauschen). Was wird passieren? Begründe kurz." → Vorhersage auf Whiteboard/Heft notieren lassen, BEVOR das Experiment startet.</p>
+        <p style="margin-top:8px;"><strong>Observe:</strong> LED umdrehen → sie leuchtet nicht. | <strong>Explain:</strong> „Strom fließt nur in EINE Richtung durch die LED (Diode). → Stromrichtung ist physikalisch definiert."</p>
+      </div>
+
+      <div class="hinge-box">
+        <h4>🚦 Hinge Question — Mitte der Hauptaufgabe (2 Min)</h4>
+        <p><em>„Ein Draht im Stromkreis wird an einer Stelle durchgeschnitten. Was passiert mit der Lampe?"</em></p>
+        <div class="hinge-options">
+          <span>A) Lampe wird dunkler</span><span>B) Lampe geht aus ✓</span>
+          <span>C) Strom springt über die Lücke</span><span>D) Nur Lampen vor der Lücke gehen aus</span>
+        </div>
+        <div class="loesung">
+          <p class="hinge-traffic"><span class="go">■ B → Weiter!</span> &nbsp;·&nbsp; <span class="warn">■ A/C → Geschlossener Stromkreis nochmal klären</span> &nbsp;·&nbsp; <span class="stop">■ D → Sequentielles Denken! Rope-Loop jetzt sofort zeigen</span></p>
+        </div>
+      </div>
+
+      <div class="tags">
+        <span class="tag acc">UF1</span><span class="tag acc">UF3</span><span class="tag acc">E2</span><span class="tag acc">E4</span><span class="tag acc">K1</span>
+        <span class="tag gold">HA: PhET Circuit Kit DC</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DS 2 -->
+  <div class="stunde-card">
+    <div class="stunde-header">
+      <span class="stunde-nr">DS 2</span>
+      <span class="stunde-titel">Wie viel Strom verträgt die Leitung?</span>
+      <span class="stunde-meta">90 Min · Messen</span>
+    </div>
+    <div class="stunde-body">
+      <div class="ctx-blackout ctx-box"><strong>⚡ Kontext:</strong> Anwohner meldet: „Es riecht verschmort!" Wir müssen messen: Wie viel Strom fließt wo?</div>
+      <div class="ctx-glowup ctx-box"><strong>✨ Kontext:</strong> Dein Ladekabel wird warm — manchmal sogar heiß. Das passiert immer, wenn zu viel Strom fließt. Messgerät liegt auf dem Tisch: Was zeigt es an?</div>
+
+      <div class="lernziele">
+        <h4>🎯 Lernziele</h4>
+        <ul>
+          <li>Die SuS messen Stromstärke mit dem Amperemeter (in Reihe) korrekt.</li>
+          <li>Die SuS messen Spannung mit dem Voltmeter (parallel) korrekt.</li>
+          <li>Die SuS beschreiben den Unterschied Strom/Spannung mit einer Analogie.</li>
+          <li>Die SuS dokumentieren Messwerte in Tabellen.</li>
+        </ul>
+      </div>
+
+      <table class="phasen-table">
+        <thead><tr><th>Phase</th><th>Zeit</th><th>Inhalt</th><th>Sozialform</th><th>Material</th></tr></thead>
+        <tbody>
+          <tr><td>🔥 Aktivierung</td><td>10'</td><td><strong>Launching:</strong> „Auf eurem Tisch steht ein Messgerät mit vielen Einstellungen. Findet heraus: Was zeigt es an?" (Multimeter-Führerschein liegt aus)</td><td>Zufallsgruppen (3er)</td><td>Multimeter, Führerschein-Karte</td></tr>
+          <tr><td>🧗 Hauptaufgabe</td><td>50'</td><td>U und I bei verschiedenen R messen · Strom-Spannung-Analogie-Challenge (bestes Alltagsbild?) · Schaltplan mit A und V zeichnen</td><td>Stehend, vertikal</td><td>2 Multimeter, Netzgerät, Widerstände</td></tr>
+          <tr><td>🔄 Konsolidierung</td><td>20'</td><td>Gallery Walk: Analogien vergleichen, Abstimmung · Hefteintrag: Merksatz „Strom DURCH, Spannung ÜBER" · Einheiten A, V, Ω</td><td>Rundgang → Einzeln</td><td>Heft</td></tr>
+          <tr><td>🎯 Ausblick</td><td>10'</td><td><span class="ctx-blackout">„Die Fabrik braucht GENAU die richtige Spannung. Gibt es eine Formel?" → DS 3</span><span class="ctx-glowup">„Ihr wollt die Helligkeit eures Lights perfekt einstellen. Gibt es dafür eine Formel?" → DS 3</span></td><td>Plenum</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <div class="material-box">
+        <h4>📦 Material pro Gruppe</h4>
+        <p>2 Multimeter · Regelbares Netzgerät 0–12 V · Widerstände (100, 220, 470 Ω) · Breadboard · Laminierter Multimeter-Führerschein (AB 1)</p>
+      </div>
+
+      <div class="poe-box">
+        <h4>🔮 POE vor dem Experiment</h4>
+        <p class="poe-predict">→ Predict (2 Min, schriftlich):</p>
+        <p>„Ihr messt den Strom mit dem Amperemeter VOR der Lampe und NACH der Lampe. Fließt gleich viel oder weniger Strom nach der Lampe? Begründe!"</p>
+        <p style="margin-top:8px;"><strong>Observe:</strong> Amperemeter vor und nach → gleicher Wert! | <strong>Explain:</strong> „Strom wird NICHT verbraucht. Die Lampe wandelt Energie um — nicht Strom." → Rope-Loop: Das Seil fließt überall gleich schnell.</p>
+      </div>
+
+      <div class="rope-box">
+        <h4>⚡ Strom ≠ Spannung — Konfrontationsexperiment (15 Min in Hauptaufgabe)</h4>
+        <p><strong>Setup:</strong> Batterie + R₁ (100 Ω) + R₂ (220 Ω) in Reihe, U<sub>ges</sub> = 6 V</p>
+        <p><strong>Aufgabe 1 — Strom:</strong> „Messt I an drei Stellen: vor R₁, zwischen R₁ und R₂, nach R₂. Tragt ein."<br>
+        → Ergebnis: I ist <em>überall gleich</em>! (~18 mA)</p>
+        <p><strong>Aufgabe 2 — Spannung:</strong> „Messt U über R₁ und über R₂. Tragt ein."<br>
+        → Ergebnis: U₁ ≈ 1,9 V, U₂ ≈ 4,1 V — <em>verschieden!</em></p>
+        <p><strong>Konfrontation:</strong> „Wenn Strom und Spannung dasselbe wären, müssten alle Werte gleich sein. Sind sie es?" → NEIN!<br>
+        <strong>Merksatz:</strong> <em>Strom fließt DURCH den Widerstand · Spannung fällt ÜBER dem Widerstand ab</em><br>
+        → Rope-Loop: Seil-Geschwindigkeit (= Strom) überall gleich; Reibungswärme (= Spannung) nur an der Bremse.</p>
+      </div>
+
+      <div class="hinge-box">
+        <h4>🚦 Hinge Question — Mitte der Hauptaufgabe (2 Min)</h4>
+        <p><em>„Das Amperemeter zeigt 0,3 A VOR der Lampe. Was zeigt das Amperemeter direkt NACH der Lampe?"</em></p>
+        <div class="hinge-options">
+          <span>A) 0 A</span><span>B) 0,15 A</span>
+          <span>C) 0,3 A ✓</span><span>D) 0,6 A</span>
+        </div>
+        <div class="loesung">
+          <p class="hinge-traffic"><span class="go">■ C → Weiter!</span> &nbsp;·&nbsp; <span class="warn">■ B → „Halbierungs-Mythos" — Rope-Loop zeigen</span> &nbsp;·&nbsp; <span class="stop">■ A → Stromverbrauchsmodell aktiv! Sofort messen lassen + Rope-Loop wiederholen</span></p>
+        </div>
+      </div>
+
+      <div class="tags">
+        <span class="tag acc">UF1</span><span class="tag acc">UF2</span><span class="tag acc">E2</span><span class="tag acc">E4</span><span class="tag acc">E5</span><span class="tag acc">K2</span>
+        <span class="tag gold">HA: PhET Ohm's Law</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DS 3 -->
+  <div class="stunde-card">
+    <div class="stunde-header">
+      <span class="stunde-nr">DS 3</span>
+      <span class="stunde-titel">Der Flaschenhals im Netz</span>
+      <span class="stunde-meta">90 Min · Ohmsches Gesetz</span>
+    </div>
+    <div class="stunde-body">
+      <div class="ctx-blackout ctx-box"><strong>⚡ Kontext:</strong> Die Fabrik braucht PRÄZISE Spannungswerte. Beschädigte Leitungen — wie verhält sich das Netz?</div>
+      <div class="ctx-glowup ctx-box"><strong>✨ Kontext:</strong> Zu hell blendet, zu dunkel macht das Video unbrauchbar. Der Widerstand steuert die Helligkeit — aber wie genau?</div>
+
+      <div class="lernziele">
+        <h4>🎯 Lernziele</h4>
+        <ul>
+          <li>Die SuS ermitteln experimentell den Zusammenhang U = R · I.</li>
+          <li>Die SuS stellen U-I-Diagramme für verschiedene Widerstände dar.</li>
+          <li>Die SuS berechnen fehlende Größen mit dem Ohmschen Gesetz.</li>
+        </ul>
+      </div>
+
+      <table class="phasen-table">
+        <thead><tr><th>Phase</th><th>Zeit</th><th>Inhalt</th><th>Sozialform</th><th>Material</th></tr></thead>
+        <tbody>
+          <tr><td>🔥 Aktivierung</td><td>10'</td><td><strong>Launching:</strong> „Für EINEN Widerstand: Messt I bei 2V, 4V, 6V, 8V, 10V. Zeichnet ein U-I-Diagramm. Was seht ihr?"</td><td>Zufallsgruppen (3er)</td><td>Multimeter, Netzgerät, R</td></tr>
+          <tr><td>🧗 Hauptaufgabe</td><td>50'</td><td>U-I-Diagramm am Whiteboard · Zweiten R im selben Diagramm · Steigung = R entdecken · Extension: „Unbekannter R" (Wert überklebt) bestimmen</td><td>Stehend, vertikal</td><td>4 Widerstände, Millimeterpapier</td></tr>
+          <tr><td>🔄 Konsolidierung</td><td>20'</td><td>Gallery Walk: Diagramme vergleichen · Hefteintrag: U=R·I mit eigenem Diagramm, Formeldreieck</td><td>Rundgang → Einzeln</td><td>Heft</td></tr>
+          <tr><td>🎯 Ausblick</td><td>10'</td><td><span class="ctx-blackout">„Industriegebiet gerettet! Aber: Weihnachtsbeleuchtung — 100 Lampen hintereinander, eine kaputt …" → DS 4</span><span class="ctx-glowup">„Euer LED-Strip im Zimmer: 50 LEDs — wenn einer abraucht, gehen alle aus. Warum?" → DS 4</span></td><td>Plenum</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <div class="material-box">
+        <h4>📦 Material pro Gruppe</h4>
+        <p>2 Multimeter · Netzgerät · 4 Widerstände (100, 220, 330, 470 Ω) · Millimeterpapier · Geodreieck</p>
+      </div>
+
+      <div class="poe-box">
+        <h4>🔮 POE vor dem Experiment</h4>
+        <p class="poe-predict">→ Predict (2 Min, schriftlich):</p>
+        <p>„Spannung verdoppeln (von 4 V auf 8 V). Was passiert mit dem Strom? Verdoppelt er sich auch? Oder ändert er sich anders?" → Vorhersage aufschreiben.</p>
+        <p style="margin-top:8px;"><strong>Observe:</strong> Messen — ja, Strom verdoppelt sich! | <strong>Explain:</strong> „Proportionaler Zusammenhang: U = R · I. Doppelte U → doppeltes I (bei gleichem R). Das Diagramm ist eine Gerade durch den Ursprung."</p>
+      </div>
+
+      <div class="hinge-box">
+        <h4>🚦 Hinge Question — Mitte der Hauptaufgabe (2 Min)</h4>
+        <p><em>„R = 100 Ω, U = 6 V. Wie groß ist der Strom I?"</em></p>
+        <div class="hinge-options">
+          <span>A) 600 A</span><span>B) 0,06 A ✓</span>
+          <span>C) 0,6 A</span><span>D) 94 A</span>
+        </div>
+        <div class="loesung">
+          <p class="hinge-traffic"><span class="go">■ B → Weiter! (6 ÷ 100 = 0,06 A)</span> &nbsp;·&nbsp; <span class="warn">■ C → Kommafehler, Einheiten klären</span> &nbsp;·&nbsp; <span class="stop">■ A/D → Formel nicht verstanden, Dreieck-Methode üben</span></p>
+        </div>
+      </div>
+
+      <div class="hilfe-ref">🆘 Gestufte Hilfen verfügbar → <em>stromkreise-diagnostik.html · Typ 1: Ohmsches Gesetz</em> (4 Hilfekarten, laminiert)</div>
+
+      <div class="tags">
+        <span class="tag acc">UF1</span><span class="tag acc">UF2</span><span class="tag acc">UF4</span><span class="tag acc">E4</span><span class="tag acc">E5</span><span class="tag acc">K3</span>
+        <span class="tag gold">HA: 3 Berechnungsaufgaben</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DS 4 -->
+  <div class="stunde-card">
+    <div class="stunde-header">
+      <span class="stunde-nr">DS 4</span>
+      <span class="stunde-titel">Die Weihnachtsbeleuchtung retten</span>
+      <span class="stunde-meta">90 Min · Reihenschaltung</span>
+    </div>
+    <div class="stunde-body">
+      <div class="ctx-blackout ctx-box"><strong>⚡ Kontext:</strong> Altstadt-Lichterkette: 20 Lampen in Reihe, EINE kaputt — ALLE aus. Bürgermeister tobt.</div>
+      <div class="ctx-glowup ctx-box"><strong>✨ Kontext:</strong> Zimmer-LED-Strip: 50 LEDs hintereinander, einer stirbt ab — komplett schwarz. Warum? Und was wäre besser?</div>
+
+      <div class="lernziele">
+        <h4>🎯 Lernziele</h4>
+        <ul>
+          <li>Die SuS beschreiben: In der Reihenschaltung ist der Strom überall gleich.</li>
+          <li>Die SuS wenden die Maschenregel an: ΣU<sub>Teil</sub> = U<sub>ges</sub>.</li>
+          <li>Die SuS berechnen R<sub>ges</sub> = R₁ + R₂ + R₃.</li>
+        </ul>
+      </div>
+
+      <table class="phasen-table">
+        <thead><tr><th>Phase</th><th>Zeit</th><th>Inhalt</th><th>Sozialform</th><th>Material</th></tr></thead>
+        <tbody>
+          <tr><td>🔥 Aktivierung</td><td>10'</td><td><strong>Launching:</strong> Echte tote Lichterkette hochhalten: „Warum sind alle aus?" · Baut 3 LEDs in Reihe — was passiert beim Entfernen?</td><td>Zufallsgruppen (3er)</td><td>Echte Lichterkette, LEDs</td></tr>
+          <tr><td>🧗 Hauptaufgabe</td><td>50'</td><td>I an 3 Stellen messen (überall gleich!) · U über jedem R messen, addieren · R<sub>ges</sub> auf 2 Wegen · Extension: Fehlersuche in präpariertem Stromkreis</td><td>Stehend, vertikal</td><td>3 Widerstände, 2 Multimeter</td></tr>
+          <tr><td>🔄 Konsolidierung</td><td>20'</td><td>Gallery Walk · Hefteintrag: 2 Regeln der Reihenschaltung, Maschenregel (Kirchhoff)</td><td>Rundgang → Einzeln</td><td>Heft</td></tr>
+          <tr><td>🎯 Ausblick</td><td>10'</td><td><span class="ctx-blackout">„Schule braucht 5 Lampen — wenn eine ausfällt, dürfen die anderen NICHT ausgehen!" → DS 5</span><span class="ctx-glowup">„Fotostudio: 3 Spots, jeder einzeln schaltbar — wenn einer kaputt ist, laufen die anderen weiter." → DS 5</span></td><td>Plenum</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <div class="material-box">
+        <h4>📦 Material pro Gruppe</h4>
+        <p>3 verschiedene Widerstände (100, 220, 330 Ω) · 3 LEDs · 2 Multimeter · Netzgerät · Echte Lichterkette (eine Lampe gelockert)</p>
+      </div>
+
+      <div class="poe-box">
+        <h4>🔮 POE vor dem Experiment</h4>
+        <p class="poe-predict">→ Predict (2 Min, schriftlich + Zeichnung):</p>
+        <p>„3 gleiche Lampen leuchten in Reihe. Eine Lampe wird herausgenommen (Lücke entsteht). Was passiert mit den anderen beiden?" → Vorhersage zeichnen und begründen.</p>
+        <p style="margin-top:8px;"><strong>Observe:</strong> Lampe entfernen → ALLE gehen aus! | <strong>Explain:</strong> „In der Reihenschaltung gibt es nur EINEN Weg für den Strom. Unterbrechung = kein Strom nirgendwo." → Typischer Aha-Moment!</p>
+      </div>
+
+      <div class="hinge-box">
+        <h4>🚦 Hinge Question — Mitte der Hauptaufgabe (2 Min)</h4>
+        <p><em>„3 gleiche Lampen in Reihe. Eine wird durch einen Draht kurzgeschlossen (nicht entfernt!). Was passiert mit den restlichen zwei?"</em></p>
+        <div class="hinge-options">
+          <span>A) Alle gehen aus</span><span>B) Restliche werden dunkler</span>
+          <span>C) Restliche werden heller ✓</span><span>D) Keine Änderung</span>
+        </div>
+        <div class="loesung">
+          <p class="hinge-traffic"><span class="go">■ C → Weiter! (R_ges sinkt → I steigt → mehr Spannung über den restlichen → heller)</span> &nbsp;·&nbsp; <span class="warn">■ D → Unterschied Entfernen vs. Kurzschließen klären</span> &nbsp;·&nbsp; <span class="stop">■ A/B → Reihenschaltungsregeln nicht sicher, Rechnung durchführen</span></p>
+        </div>
+      </div>
+
+      <div class="hilfe-ref">🆘 Gestufte Hilfen → <em>stromkreise-diagnostik.html · Typ 2: Reihenschaltung</em></div>
+
+      <div class="tags">
+        <span class="tag acc">UF1</span><span class="tag acc">UF3</span><span class="tag acc">E4</span><span class="tag acc">E5</span><span class="tag acc">K2</span><span class="tag acc">K3</span>
+        <span class="tag gold">HA: Berechnungen + „Warum nicht in Reihe?"</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DS 5 -->
+  <div class="stunde-card">
+    <div class="stunde-header">
+      <span class="stunde-nr">DS 5</span>
+      <span class="stunde-titel">Notbeleuchtung für die Schule</span>
+      <span class="stunde-meta">90 Min · Parallelschaltung</span>
+    </div>
+    <div class="stunde-body">
+      <div class="ctx-blackout ctx-box"><strong>⚡ Kontext:</strong> 5 Klassenzimmer brauchen Licht. Wenn eine Birne kaputt geht, dürfen die anderen NICHT ausgehen.</div>
+      <div class="ctx-glowup ctx-box"><strong>✨ Kontext:</strong> Fotostudio-Setup: 3 Spots, jeder einzeln an/aus. Wenn einer durchbrennt — die anderen müssen weiterlaufen. Wie baut man das?</div>
+
+      <div class="lernziele">
+        <h4>🎯 Lernziele</h4>
+        <ul>
+          <li>Die SuS beschreiben: In der Parallelschaltung ist die Spannung überall gleich.</li>
+          <li>Die SuS wenden die Knotenregel an: I<sub>ges</sub> = I₁ + I₂ + I₃.</li>
+          <li>Die SuS berechnen 1/R<sub>ges</sub> = 1/R₁ + 1/R₂ + 1/R₃.</li>
+          <li>Die SuS vergleichen Reihen- und Parallelschaltung systematisch.</li>
+        </ul>
+      </div>
+
+      <table class="phasen-table">
+        <thead><tr><th>Phase</th><th>Zeit</th><th>Inhalt</th><th>Sozialform</th><th>Material</th></tr></thead>
+        <tbody>
+          <tr><td>🔥 Aktivierung</td><td>10'</td><td><strong>Launching:</strong> „Baut 3 LEDs, bei denen jede EINZELN an-/ausgeschaltet werden kann. 10 Minuten."</td><td>Zufallsgruppen (3er)</td><td>LEDs, Widerstände, Breadboard</td></tr>
+          <tr><td>🧗 Hauptaufgabe</td><td>50'</td><td>U über jedem R (gleich!) · I pro Zweig + I<sub>ges</sub> · 1/R<sub>ges</sub>-Formel entdecken · Vergleichstabelle Reihe vs. Parallel</td><td>Stehend, vertikal</td><td>3+3 Widerstände, 2–3 Multimeter</td></tr>
+          <tr><td>🔄 Konsolidierung</td><td>20'</td><td>Gallery Walk: Vergleichstabellen · Hefteintrag: Parallelschaltung-Regeln, Knotenregel, Kirchhoff-Überblick</td><td>Rundgang → Einzeln</td><td>Heft, AB 2</td></tr>
+          <tr><td>🎯 Ausblick</td><td>10'</td><td><span class="ctx-blackout">„Das echte Stromnetz hat beides — Reihe UND Parallel!" → DS 6</span><span class="ctx-glowup">„Euer Event-Setup für den Abiturball hat beides — Reihe UND Parallel!" → DS 6</span></td><td>Plenum</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <div class="material-box">
+        <h4>📦 Material pro Gruppe</h4>
+        <p>3 gleiche Widerstände (330 Ω) · 3 verschiedene (100, 220, 470 Ω) · 3 LEDs · 2–3 Multimeter · Netzgerät · Laminierter Vergleichsbogen (AB 2)</p>
+      </div>
+
+      <div class="poe-box">
+        <h4>🔮 POE vor dem Experiment</h4>
+        <p class="poe-predict">→ Predict (2 Min, schriftlich):</p>
+        <p>„3 gleiche Lampen leuchten parallel. Eine Lampe wird herausgenommen. Was passiert mit den anderen beiden?" → Vorhersage + Begründung.</p>
+        <p style="margin-top:8px;"><strong>Observe:</strong> Lampe entfernen → die anderen leuchten <em>unverändert</em> weiter! | <strong>Explain:</strong> „Jeder Zweig ist unabhängig. Spannung bleibt gleich → Strom pro Zweig bleibt gleich." → Häufige Fehlvorstellung: viele erwarten, dass die anderen heller oder dunkler werden.</p>
+      </div>
+
+      <div class="hinge-box">
+        <h4>🚦 Hinge Question — Mitte der Hauptaufgabe (2 Min)</h4>
+        <p><em>„Zwei gleiche Lampen parallel an einer Batterie. Eine wird entfernt. Was passiert mit der verbleibenden Lampe?"</em></p>
+        <div class="hinge-options">
+          <span>A) Wird heller</span><span>B) Wird dunkler</span>
+          <span>C) Keine Änderung ✓</span><span>D) Geht aus</span>
+        </div>
+        <div class="loesung">
+          <p class="hinge-traffic"><span class="go">■ C → Weiter!</span> &nbsp;·&nbsp; <span class="warn">■ A → Denkt an Reihenschaltungslogik — Spannung erklären</span> &nbsp;·&nbsp; <span class="stop">■ B/D → Parallelschaltung nicht verstanden, Messung wiederholen</span></p>
+        </div>
+      </div>
+
+      <div class="hilfe-ref">🆘 Gestufte Hilfen → <em>stromkreise-diagnostik.html · Typ 3: Parallelschaltung</em></div>
+
+      <div class="tags">
+        <span class="tag acc">UF1</span><span class="tag acc">UF3</span><span class="tag acc">UF4</span><span class="tag acc">E4</span><span class="tag acc">E5</span><span class="tag acc">K3</span>
+        <span class="tag gold">HA: Berechnungen + Sicherungskasten</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DS 6 -->
+  <div class="stunde-card">
+    <div class="stunde-header">
+      <span class="stunde-nr">DS 6</span>
+      <span class="stunde-titel">Das Stadtwerk-Puzzle</span>
+      <span class="stunde-meta">90 Min · Gemischte Schaltungen</span>
+    </div>
+    <div class="stunde-body">
+      <div class="ctx-blackout ctx-box"><strong>⚡ Kontext:</strong> Südstadt hat verzwicktes Netz — teils Reihe, teils Parallel. Schwierigste Mission bisher.</div>
+      <div class="ctx-glowup ctx-box"><strong>✨ Kontext:</strong> Euer Abi-Ball-Setup: Spot (LED + Dimmer-R in Reihe), Lichtvorhang (3 Strips parallel), Deckenspot. Alles an 12V. Berechnet ALLES.</div>
+
+      <div class="lernziele">
+        <h4>🎯 Lernziele</h4>
+        <ul>
+          <li>Die SuS analysieren gemischte Schaltungen systematisch.</li>
+          <li>Die SuS zerlegen komplexe Schaltungen in Teilschaltungen.</li>
+          <li>Die SuS berechnen alle Ströme und Spannungen.</li>
+          <li>Die SuS formulieren einen Lösungsalgorithmus.</li>
+        </ul>
+      </div>
+
+      <table class="phasen-table">
+        <thead><tr><th>Phase</th><th>Zeit</th><th>Inhalt</th><th>Sozialform</th><th>Material</th></tr></thead>
+        <tbody>
+          <tr><td>🔥 Aktivierung</td><td>10'</td><td><strong>Launching:</strong> Schaltplan an der Tafel: R₁ in Reihe mit R₂‖R₃. U=12V. „Berechnet ALLES."</td><td>Zufallsgruppen (3er)</td><td>Tafel</td></tr>
+          <tr><td>🧗 Hauptaufgabe</td><td>50'</td><td>„Von innen nach außen" Strategie · Aufbauen + messen + vergleichen · Steigerung: Niveau 2+3 (Knobelkarten) · Extension: Chefingenieur-Aufgabe</td><td>Stehend, vertikal</td><td>5 Widerstände, 3 Multimeter, AB 3</td></tr>
+          <tr><td>🔄 Konsolidierung</td><td>20'</td><td>Gallery Walk: Algorithmen vergleichen · Hefteintrag: Lösungsstrategie + durchgerechnetes Beispiel</td><td>Rundgang → Einzeln</td><td>Heft</td></tr>
+          <tr><td>🎯 Ausblick</td><td>10'</td><td><span class="ctx-blackout">„Bürgermeister fragt: Was kostet das alles? Und wie bleiben wir am Leben?" → DS 7</span><span class="ctx-glowup">„Was kostet euer Setup im Monat — und ist es sicher?" → DS 7</span></td><td>Plenum</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <div class="material-box">
+        <h4>📦 Material pro Gruppe</h4>
+        <p>5 Widerstände (verschiedene Werte) · 3 Multimeter · Netzgerät · Breadboard · Laminierte Knobelkarten 3 Niveaus (AB 3)</p>
+      </div>
+
+      <div class="poe-box">
+        <h4>🔮 POE vor dem Experiment</h4>
+        <p class="poe-predict">→ Predict (2 Min, schriftlich):</p>
+        <p>„R₁ (100 Ω) in Reihe mit R₂‖R₃ (je 200 Ω). Jetzt wird R₂ auf 400 Ω vergrößert. Was passiert mit dem Strom durch R₁?" → Vorhersage + Begründung.</p>
+        <p style="margin-top:8px;"><strong>Observe:</strong> R₂ vergrößern → I durch R₁ sinkt! | <strong>Explain:</strong> „Änderung an EINEM Bauteil beeinflusst den GANZEN Stromkreis. R_parallel steigt → R_ges steigt → I_ges sinkt → I₁ sinkt." → Antidot gegen lokales Denken!</p>
+      </div>
+
+      <div class="hinge-box">
+        <h4>🚦 Hinge Question — Mitte der Hauptaufgabe (2 Min)</h4>
+        <p><em>„R₁ (100 Ω) in Reihe mit R₂ (200 Ω), U = 12 V. R₂ wird durch 400 Ω ersetzt. Was passiert mit der Spannung über R₁?"</em></p>
+        <div class="hinge-options">
+          <span>A) U₁ steigt</span><span>B) U₁ sinkt ✓</span>
+          <span>C) U₁ bleibt gleich (4 V)</span><span>D) U₁ wird 0 V</span>
+        </div>
+        <div class="loesung">
+          <p class="hinge-traffic"><span class="go">■ B → Weiter! (R_ges steigt → I sinkt → U₁ = I·R₁ sinkt)</span> &nbsp;·&nbsp; <span class="warn">■ C → Hat nur alten Spannungsteiler gerechnet, nicht neu berechnet</span> &nbsp;·&nbsp; <span class="stop">■ A → Lokales Denken! Systemdenken üben: R₂ größer → R_ges größer → I kleiner</span></p>
+        </div>
+      </div>
+
+      <div class="hilfe-ref">🆘 Gestufte Hilfen → <em>stromkreise-diagnostik.html · Typ 4: Gemischte Schaltungen</em></div>
+
+      <div class="tags">
+        <span class="tag acc">UF2</span><span class="tag acc">UF4</span><span class="tag acc">E4</span><span class="tag acc">E5</span><span class="tag acc">E7</span><span class="tag acc">K3</span><span class="tag acc">K4</span>
+        <span class="tag gold">HA: 2 gemischte Schaltungen</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DS 7 -->
+  <div class="stunde-card">
+    <div class="stunde-header">
+      <span class="stunde-nr">DS 7</span>
+      <span class="stunde-titel">Wer bezahlt den Strom?</span>
+      <span class="stunde-meta">90 Min · Leistung, Energie, Sicherheit</span>
+    </div>
+    <div class="stunde-body">
+      <div class="ctx-blackout ctx-box"><strong>⚡ Kontext:</strong> Firmen wollen Kosten wissen. Ein Lehrling hat einen Stromschlag bekommen — Sicherung fehlte.</div>
+      <div class="ctx-glowup ctx-box"><strong>✨ Kontext:</strong> Ring Light (45W), LED-Strip (18W), Handy (10W), Bluetooth-Speaker (25W) — was kostet euer Zimmer im Monat? Im Jahr? Mit echten Strompreisen 2025.</div>
+
+      <div class="lernziele">
+        <h4>🎯 Lernziele</h4>
+        <ul>
+          <li>Die SuS berechnen elektrische Leistung: P = U · I.</li>
+          <li>Die SuS berechnen elektrische Energie: W = P · t und Kosten in kWh.</li>
+          <li>Die SuS beschreiben Gefahren des Stroms und die Funktion von FI-Schaltern.</li>
+          <li>Die SuS bewerten Energiekosten und steigende Energiepreise.</li>
+        </ul>
+      </div>
+
+      <table class="phasen-table">
+        <thead><tr><th>Phase</th><th>Zeit</th><th>Inhalt</th><th>Sozialform</th><th>Material</th></tr></thead>
+        <tbody>
+          <tr><td>🔥 Aktivierung</td><td>10'</td><td><strong>Launching:</strong> „Wasserkocher: 230V, 2000W. Wie viel Strom? Sicherung 16A — wie viele Wasserkocher gleichzeitig?"</td><td>Zufallsgruppen (3er)</td><td>Typenschilder</td></tr>
+          <tr><td>🧗 Hauptaufgabe</td><td>50'</td><td>P=U·I messen · Stromkosten-Challenge: Klassenzimmer pro Jahr · <strong>Energiepreise:</strong> kWh 2020→2022→2025 (Benzin, Gas, Öl steigen!) · Sicherheit: Körperwiderstand, 230V, FI-Schalter vs. Sicherung · Sicherheitsplakat</td><td>Stehend, vertikal</td><td>Verbraucher, Preistabelle</td></tr>
+          <tr><td>🔄 Konsolidierung</td><td>20'</td><td>Gallery Walk: Plakate + Berechnungen · Hefteintrag: P=U·I, W=P·t, kWh, FI-Schalter</td><td>Rundgang → Einzeln</td><td>Heft</td></tr>
+          <tr><td>🎯 Ausblick</td><td>10'</td><td><span class="ctx-blackout">„Gewerbegebiet versorgt! Nur noch der Stadtrand — und dann: Euer Gesamtprojekt." → DS 8</span><span class="ctx-glowup">„Ihr kennt jetzt alle Werkzeuge. Nächste Stunde: Euer eigenes GLOW UP Design." → DS 8</span></td><td>Plenum</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <div class="material-box">
+        <h4>📦 Material pro Gruppe</h4>
+        <p>Verschiedene Verbraucher (LED, Glühbirne, Motor) · Multimeter · Netzgerät · Energiekostentabelle (historisch!) · Typenschilder-Fotos · Info-Blatt Gefahren · Diagramm Strompreisentwicklung</p>
+      </div>
+
+      <div class="poe-box">
+        <h4>🔮 POE vor dem Experiment</h4>
+        <p class="poe-predict">→ Predict (2 Min, schriftlich):</p>
+        <p>„Dieselbe Lampe (R = 100 Ω) wird einmal an 6 V, einmal an 12 V betrieben. Verdoppelt sich die Helligkeit?" → Vorhersage + Begründung.</p>
+        <p style="margin-top:8px;"><strong>Observe:</strong> P bei 6 V: 0,36 W · P bei 12 V: 1,44 W → <em>Vierfach!</em> | <strong>Explain:</strong> „P = U²/R — Leistung steigt mit dem QUADRAT der Spannung. Doppelte Spannung = vierfache Leistung!" → Häufige Fehlvorstellung: SuS erwarten lineare Verdoppelung.</p>
+      </div>
+
+      <div class="hinge-box">
+        <h4>🚦 Hinge Question — Mitte der Hauptaufgabe (2 Min)</h4>
+        <p><em>„Zwei identische Lampen (R = 100 Ω). Eine an 6 V, eine an 12 V. Wie groß ist die Leistung der 12-V-Lampe im Vergleich?"</em></p>
+        <div class="hinge-options">
+          <span>A) Doppelt so groß</span><span>B) Viermal so groß ✓</span>
+          <span>C) Halb so groß</span><span>D) Gleich groß</span>
+        </div>
+        <div class="loesung">
+          <p class="hinge-traffic"><span class="go">■ B → Weiter! (P = U²/R: 144/100 = 1,44 W vs. 36/100 = 0,36 W)</span> &nbsp;·&nbsp; <span class="warn">■ A → P = U·I verstanden, aber P = U²/R noch nicht — zweite Formel herleiten</span> &nbsp;·&nbsp; <span class="stop">■ C/D → Leistungsformel unklar, P = U·I herleiten lassen</span></p>
+        </div>
+      </div>
+
+      <div class="hilfe-ref">🆘 Gestufte Hilfen → <em>stromkreise-diagnostik.html · Typ 5: Leistung &amp; Energie</em></div>
+
+      <div class="tags">
+        <span class="tag acc">UF1</span><span class="tag acc">UF2</span><span class="tag acc">UF4</span><span class="tag acc">E5</span><span class="tag acc">K4</span><span class="tag acc">B1</span><span class="tag acc">B2</span><span class="tag acc">B3</span>
+        <span class="tag gold">HA: Stromkosten-Rechner (AB 4)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DS 8 -->
+  <div class="stunde-card">
+    <div class="stunde-header">
+      <span class="stunde-nr">DS 8</span>
+      <span class="stunde-titel">Netz repariert — aber woher kommt der Strom?</span>
+      <span class="stunde-meta">90 Min · Projekt + Überleitung</span>
+    </div>
+    <div class="stunde-body">
+      <div class="ctx-blackout ctx-box"><strong>⚡ Kontext:</strong> Letztes Stromkreis-Projekt. Das Netz läuft — aber nur mit teuren Diesel-Aggregaten. Wie macht ein Generator eigentlich Strom?</div>
+      <div class="ctx-glowup ctx-box"><strong>✨ Kontext:</strong> Finale! Ihr habt alle Werkzeuge. Jetzt designt ihr euer eigenes GLOW UP Setup — Zimmer, Photobooth oder Party-Location — und präsentiert es der Klasse.</div>
+
+      <div class="lernziele">
+        <h4>🎯 Lernziele</h4>
+        <ul>
+          <li>Die SuS wenden ALLE bisherigen Inhalte auf ein komplexes Realproblem an.</li>
+          <li>Die SuS planen einen Stromkreis, berechnen ihn und setzen ihn praktisch um.</li>
+          <li>Die SuS kommunizieren ihre Lösung fachlich korrekt.</li>
+        </ul>
+      </div>
+
+      <table class="phasen-table">
+        <thead><tr><th>Phase</th><th>Zeit</th><th>Inhalt</th><th>Sozialform</th><th>Material</th></tr></thead>
+        <tbody>
+          <tr><td>🔥 Aktivierung</td><td>5'</td><td>
+            <span class="ctx-blackout"><strong>Auftrag:</strong> „Euer Stadtviertel: Wohnhaus (3 Lampen ‖), Laterne (LED + R), Laden (2 Lampen ‖). Alles an 12V. Zeichnet, berechnet, baut."</span>
+            <span class="ctx-glowup"><strong>Auftrag:</strong> „Wählt eine Location (Zimmer / Photobooth / Party). Mind. 3 Verbraucher, gemischte Schaltung, 12V. Zeichnet den Schaltplan, berechnet Gesamtstrom + Kosten/Monat, baut auf."</span>
+          </td><td>Zufallsgruppen (3er)</td><td>Aufgabenkarte</td></tr>
+          <tr><td>🧗 Projekt</td><td>55'</td><td>Planung + Berechnung am Whiteboard (20') · „Baufreigabe" durch Lehrkraft · Aufbau + Messung (25') · Poster: Technischer Bericht (10')</td><td>Stehend → Tisch</td><td>Alles verfügbar</td></tr>
+          <tr><td>🔄 Präsentation</td><td>15'</td><td>
+            <span class="ctx-blackout">Gallery Walk + 2-Min-Pitch pro Gruppe · Stadtplan: Stadtrand bekommt Notstrom-Symbol (⛽)</span>
+            <span class="ctx-glowup">Gallery Walk + 2-Min-Pitch pro Gruppe · Jede Gruppe hält ihr Location-Poster hoch: „Das ist unser GLOW UP."</span>
+          </td><td>Plenum</td><td>
+            <span class="ctx-blackout">Stadtplan, Poster</span>
+            <span class="ctx-glowup">Location-Skizze, Poster</span>
+          </td></tr>
+          <tr><td>🎯 Cliffhanger</td><td>5'</td><td>
+            <span class="ctx-blackout">Lehrkraft zeigt Video: laufender Generator. „Das Aggregat macht Strom aus Bewegung. Aber WIE?" → Akt 2</span>
+            <span class="ctx-glowup">Lehrkraft zeigt Video: laufender Generator. „Woher kommt der Strom, der euer GLOW UP antreibt? Aus Bewegung!" → Akt 2</span>
+          </td><td>Plenum</td><td>Video</td></tr>
+        </tbody>
+      </table>
+
+      <div class="material-box">
+        <h4>📦 Material</h4>
+        <p>ALLES: Netzgeräte, Breadboards, alle Widerstände, LEDs, Multimeter · Poster-Vorlagen · Stadtplan</p>
+      </div>
+
+      <div class="diagnostik-ref">
+        📊 <strong>POST-TEST (letzte 5 Min):</strong> Denselben <strong>Concept Cartoon Diagnostik-Test</strong> wie in DS 1 erneut ausfüllen lassen (gleiche 6 Fragen). Vergleich Pre-/Post-Test macht Lernzuwachs sichtbar — für SuS und für dich! → <em>stromkreise-diagnostik.html, Tab „Concept Cartoons"</em>
+      </div>
+
+      <div class="tags">
+        <span class="tag acc">UF1–4</span><span class="tag acc">E1–7</span><span class="tag acc">K1–4</span>
+        <span class="tag gold">HA: Klausurvorbereitung</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TAB: AKT 2 ==================== -->
+<div class="tab" id="tab-akt2">
+  <h2>🧲 Akt 2: Kraftwerk bauen — Magnetismus + Induktion (DS 9–12)</h2>
+  <p style="color:var(--txt2); margin-bottom:24px;">Das Netz steht — aber die Diesel-Aggregate kosten ein Vermögen. Woher kommt Strom wirklich? Wir entdecken die unsichtbare Kraft und bauen unser eigenes Kraftwerk.</p>
+
+  <!-- DS 9 -->
+  <div class="stunde-card">
+    <div class="stunde-header">
+      <span class="stunde-nr">DS 9</span>
+      <span class="stunde-titel">Unsichtbare Kräfte — Der Elektromagnet</span>
+      <span class="stunde-meta">90 Min · Magnetismus</span>
+    </div>
+    <div class="stunde-body">
+      <p><strong>Narrativ:</strong> Wie funktioniert ein Generator? Schritt 1: Magnetismus verstehen — die unsichtbare Kraft, die alles antreibt.</p>
+
+      <div class="lernziele">
+        <h4>🎯 Lernziele</h4>
+        <ul>
+          <li>Die SuS beschreiben Magnetfelder und zeichnen Feldlinienbilder.</li>
+          <li>Die SuS erklären den Zusammenhang zwischen Strom und Magnetfeld.</li>
+          <li>Die SuS bauen einen Elektromagneten und untersuchen Einflussfaktoren auf seine Stärke.</li>
+        </ul>
+      </div>
+
+      <table class="phasen-table">
+        <thead><tr><th>Phase</th><th>Zeit</th><th>Inhalt</th><th>Sozialform</th><th>Material</th></tr></thead>
+        <tbody>
+          <tr><td>🔥 Aktivierung</td><td>10'</td><td><strong>Launching:</strong> „Streut Eisenspäne auf Papier, Magnet darunter. Zeichnet, was ihr seht. Dann: Schließt die Spule an Batterie, haltet Kompass daneben. Was haben Magnet und Spule GEMEINSAM?"</td><td>Zufallsgruppen (3er)</td><td>Stabmagnet, Eisenspäne, Kompass, Spule</td></tr>
+          <tr><td>🧗 Hauptaufgabe</td><td>50'</td><td>Feldlinienbilder zeichnen · Elektromagnet-Challenge: Draht um Nagel — wie viele Büroklammern? Tabelle: Windungen | Strom | Tragkraft · Extension: Relais bauen (ein Stromkreis steuert den anderen!)</td><td>Stehend, vertikal</td><td>Kupferlackdraht, Nägel, Büroklammern, AB 5</td></tr>
+          <tr><td>🔄 Konsolidierung</td><td>20'</td><td>Gallery Walk · Hefteintrag: Feldlinien, Elektromagnet, Einflussfaktoren</td><td>Rundgang → Einzeln</td><td>Heft</td></tr>
+          <tr><td>🎯 Ausblick</td><td>10'</td><td>„Strom macht Magnetfelder. Geht es auch UMGEKEHRT? Kann ein Magnet Strom erzeugen?" → DS 10</td><td>Plenum</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <div class="material-box">
+        <h4>📦 Material pro Gruppe</h4>
+        <p>Stabmagnete · Eisenspäne · Kompassnadeln · Spulen (versch. Windungen) · Eisenkerne/Nägel · Kupferlackdraht · Büroklammern · Netzgeräte</p>
+      </div>
+
+      <div class="tags">
+        <span class="tag acc">UF1</span><span class="tag acc">UF3</span><span class="tag acc">E2</span><span class="tag acc">E4</span><span class="tag acc">E5</span><span class="tag acc">K1</span>
+        <span class="tag gold">HA: PhET Magnets & Electromagnets</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DS 10 -->
+  <div class="stunde-card">
+    <div class="stunde-header">
+      <span class="stunde-nr">DS 10</span>
+      <span class="stunde-titel">Strom aus Bewegung — Faradays Entdeckung</span>
+      <span class="stunde-meta">90 Min · Induktion</span>
+    </div>
+    <div class="stunde-body">
+      <p><strong>Narrativ:</strong> Strom erzeugt Magnetfelder (DS 9). Geht es auch UMGEKEHRT? Wenn ja, hätten wir die Lösung für unser Kraftwerk!</p>
+
+      <div class="lernziele">
+        <h4>🎯 Lernziele</h4>
+        <ul>
+          <li>Die SuS beschreiben das Phänomen der elektromagnetischen Induktion.</li>
+          <li>Die SuS benennen Einflussfaktoren auf die Induktionsspannung (Geschwindigkeit, Windungen, Magnetstärke).</li>
+          <li>Die SuS erklären das Generator-Prinzip als Anwendung der Induktion.</li>
+          <li>Die SuS beschreiben qualitativ die Lenz'sche Regel.</li>
+        </ul>
+      </div>
+
+      <table class="phasen-table">
+        <thead><tr><th>Phase</th><th>Zeit</th><th>Inhalt</th><th>Sozialform</th><th>Material</th></tr></thead>
+        <tbody>
+          <tr><td>🔥 Aktivierung</td><td>10'</td><td><strong>Launching:</strong> „Spule am Messgerät. Bewegt den Magneten DURCH die Spule. Was zeigt es? Haltet still. Was jetzt? WANN entsteht Spannung?"</td><td>Zufallsgruppen (3er)</td><td>Spule, Magnet, Galvanometer</td></tr>
+          <tr><td>🧗 Hauptaufgabe</td><td>50'</td><td>Systematisch: schnell/langsam, umdrehen, mehr Windungen, stärkerer Magnet · Erkenntnis: „Je schneller Δ Magnetfeld, desto größer U" · Lenz spüren: Magnet wird gebremst · Extension: Wie erzeugt man DAUERHAFT Spannung? → DREHEN! → Generator</td><td>Stehend, vertikal</td><td>Spulen, Stabmagnete, Neodym-Magnete</td></tr>
+          <tr><td>🔄 Konsolidierung</td><td>20'</td><td>Gallery Walk · Hefteintrag: Induktion, Einflussfaktoren, Generator-Prinzip (Skizze)</td><td>Rundgang → Einzeln</td><td>Heft</td></tr>
+          <tr><td>🎯 Ausblick</td><td>10'</td><td>„Motor = Strom → Bewegung. Generator = Bewegung → Strom. Gleiche Bauteile, anderer Input! Nächste Stunde: Wir BAUEN einen Motor!" → DS 11</td><td>Plenum</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <div class="material-box">
+        <h4>📦 Material pro Gruppe</h4>
+        <p>Spulen (verschiedene Windungszahlen) · Stabmagnete (verschieden stark) · Neodym-Magnete (Wow-Effekt!) · Galvanometer oder empfindliches Multimeter</p>
+      </div>
+
+      <div class="tags">
+        <span class="tag acc">UF1</span><span class="tag acc">UF2</span><span class="tag acc">E2</span><span class="tag acc">E4</span><span class="tag acc">E5</span><span class="tag acc">K3</span>
+        <span class="tag gold">HA: PhET Faraday's Lab</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DS 11 -->
+  <div class="stunde-card">
+    <div class="stunde-header">
+      <span class="stunde-nr">DS 11</span>
+      <span class="stunde-titel">Das Herzstück — Wir bauen einen Motor</span>
+      <span class="stunde-meta">90 Min · Motor + 3D-Druck</span>
+    </div>
+    <div class="stunde-body">
+      <p><strong>Narrativ:</strong> Motor = Strom → Bewegung. Generator = Bewegung → Strom. Wir bauen einen echten Elektromotor aus dem 3D-Drucker!</p>
+
+      <div class="lernziele">
+        <h4>🎯 Lernziele</h4>
+        <ul>
+          <li>Die SuS erklären das Motorprinzip: Lorentzkraft auf stromführenden Leiter im Magnetfeld.</li>
+          <li>Die SuS beschreiben die Funktion des Kommutators.</li>
+          <li>Die SuS bauen einen funktionierenden Elektromotor aus 3D-Druck-Teilen.</li>
+          <li>Die SuS zeigen: Motor rückwärts = Generator (LED leuchtet beim Drehen).</li>
+        </ul>
+      </div>
+
+      <table class="phasen-table">
+        <thead><tr><th>Phase</th><th>Zeit</th><th>Inhalt</th><th>Sozialform</th><th>Material</th></tr></thead>
+        <tbody>
+          <tr><td>🔥 Aktivierung</td><td>10'</td><td><strong>Launching:</strong> Fertiges Modell zeigen (Motor dreht sich). „Baut euren eigenen. Aber ZUERST: Erklärt am Whiteboard WARUM sich die Spule dreht."</td><td>Zufallsgruppen (3er)</td><td>Funktionierender Demo-Motor</td></tr>
+          <tr><td>🧗 Theorie (15')</td><td>15'</td><td>Lorentzkraft-Skizze · Drei-Finger-Regel · Kommutator-Funktion · Motor ↔ Generator</td><td>Stehend, vertikal</td><td>Whiteboards</td></tr>
+          <tr><td>🔧 Bau (25')</td><td>25'</td><td>Kupferdraht auf Rotor wickeln · In 3D-Halterung einsetzen · Magnete positionieren · Kommutator anschließen · Batterie → DREHT ES SICH?</td><td>Gruppenarbeit</td><td>3D-Teile, Draht, Magnete (AB 6)</td></tr>
+          <tr><td>⚡ Motor→Generator</td><td>10'</td><td>Motor per Hand drehen, LED statt Batterie → LEUCHTET SIE? <strong>Magischer Moment!</strong></td><td>Gruppenarbeit</td><td>LED, Krokodilklemmen</td></tr>
+          <tr><td>🔄 Konsolidierung</td><td>20'</td><td>Gallery Walk der Motoren · Hefteintrag: Motor-/Generator-Prinzip, Lorentzkraft, Kommutator</td><td>Rundgang → Einzeln</td><td>Heft</td></tr>
+          <tr><td>🎯 Ausblick</td><td>10'</td><td>„Euer Motor IST ein Generator. Jetzt: Wie bringen wir den Strom vom Kraftwerk in die Stadt?" → DS 12</td><td>Plenum</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <div class="material-box">
+        <h4>📦 Material pro Gruppe</h4>
+        <p>3D-gedruckte Motorteile (Rotorhalterung, Lager, Kommutatorhalter, Grundplatte) · Kupferlackdraht 0,5 mm · Neodym-Magnete 10×5 mm · Achse (Stahlstift) · Schleifpapier · Batterien · LEDs · Krokodilklemmen</p>
+      </div>
+
+      <div class="tags">
+        <span class="tag acc">UF1</span><span class="tag acc">UF2</span><span class="tag acc">E4</span><span class="tag acc">E7</span><span class="tag acc">K1</span><span class="tag acc">K4</span>
+        <span class="tag gold">HA: Recherche Windrad-Generator</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DS 12 -->
+  <div class="stunde-card">
+    <div class="stunde-header">
+      <span class="stunde-nr">DS 12</span>
+      <span class="stunde-titel">Die Stadt versorgt sich selbst — FINALE</span>
+      <span class="stunde-meta">90 Min · Generator, Trafo, Energieversorgung</span>
+    </div>
+    <div class="stunde-body">
+      <p><strong>Narrativ:</strong> Diesel-Aggregate werden abgeschaltet. Ab jetzt: Windpark + Transformator-Netz. Aber: Leitungsverluste! Und dann — BLACKOUT ENDGÜLTIG BEENDET.</p>
+
+      <div class="lernziele">
+        <h4>🎯 Lernziele</h4>
+        <ul>
+          <li>Die SuS beschreiben das Problem der Leitungsverluste: P<sub>Verlust</sub> = I² · R.</li>
+          <li>Die SuS erklären Funktion des Transformators: U₁/U₂ = N₁/N₂.</li>
+          <li>Die SuS beschreiben den Weg des Stroms: Generator → Hochspannungstrafo → Leitung → Trafo → Steckdose.</li>
+          <li>Die SuS bewerten Energiequellen nach physikalischen, ökonomischen und ökologischen Kriterien.</li>
+        </ul>
+      </div>
+
+      <table class="phasen-table">
+        <thead><tr><th>Phase</th><th>Zeit</th><th>Inhalt</th><th>Sozialform</th><th>Material</th></tr></thead>
+        <tbody>
+          <tr><td>🔥 Aktivierung</td><td>10'</td><td><strong>Launching:</strong> „Kraftwerk erzeugt 20V, Stadtzentrum 50 km weg. Baut: Netzgerät → langer Widerstandsdraht (=Leitung) → LED. Wie viel kommt an?"</td><td>Zufallsgruppen (3er)</td><td>Netzgerät, Widerstandsdraht, LED</td></tr>
+          <tr><td>🧗 Trafo (25')</td><td>25'</td><td>Transformator-Experiment: 2 Spulen, Eisenkern · U₁/U₂ = N₁/N₂ messen · Hoch-/Runtertransformieren verstehen · Warum Hochspannung? P<sub>V</sub>=I²R, bei hohem U ist I klein!</td><td>Stehend, vertikal</td><td>Schultrafo, Wechselspannungsquelle</td></tr>
+          <tr><td>💡 Energieversorgung</td><td>15'</td><td>Weg des Stroms an Whiteboard · <strong>Energiepreise:</strong> Diesel 1,70€/L (steigend!), Gas explodiert, Kohle+CO₂-Abgabe · „Welches Kraftwerk für eure Stadt? Begründet mit Physik UND Kosten!"</td><td>Diskussion</td><td>Preistabellen</td></tr>
+          <tr><td>🎆 FINALE</td><td>20'</td><td>Motoren aus DS 11 aufstellen · Diesel-Symbole vom Stadtplan entfernen · Windpark-LEDs an · <strong>ALLE Stadtplan-LEDs leuchten → BLACKOUT BEENDET!</strong> · Gruppenfotos · Reflexion</td><td>Plenum</td><td>Stadtplan, alle Motoren</td></tr>
+        </tbody>
+      </table>
+
+      <div class="material-box">
+        <h4>📦 Material</h4>
+        <p>Demonstrations-Transformator · Wechselspannungsquelle (Sicherheit: Lehrkraft!) · Multimeter · Widerstandsdraht · Alle Motoren aus DS 11 · Stadtplan mit finalen LEDs · Energiepreis-Tabellen</p>
+      </div>
+
+      <div class="tags">
+        <span class="tag acc">UF1–4</span><span class="tag acc">E1–7</span><span class="tag acc">K1–4</span><span class="tag acc">B1</span><span class="tag acc">B2</span><span class="tag acc">B3</span>
+        <span class="tag gold">HA: Gesamtübungsblatt Klausur</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TAB: ARBEITSBLÄTTER ==================== -->
+<div class="tab" id="tab-ab">
+  <h2>📝 Arbeitsblätter</h2>
+  <p style="color:var(--txt2); margin-bottom:24px;">TC-Format: Wenig Text, viel Platz zum Denken. Keine Lösungsschemata vorgeben!</p>
+
+  <!-- AB 1 -->
+  <div class="ab-card">
+    <div class="ab-header">
+      <span class="ab-nr">AB 1</span>
+      <h3>Multimeter-Führerschein</h3>
+      <p style="color:var(--txt3)">Einsatz: DS 2, bleibt als Referenz bis DS 12 · Laminieren!</p>
+    </div>
+
+    <div class="aufg">
+      <span class="aufg-nr">1</span>
+      <div class="aufg-body">
+        <p><strong>Stromstärke messen (Amperemeter):</strong> Das Messgerät wird IN REIHE geschaltet — der Strom muss DURCH das Gerät fließen. Drehschalter auf „A" (oder „mA"). Rote Buchse: „A" oder „mA".</p>
+        <p>⚠️ NIEMALS das Amperemeter parallel anschließen → Kurzschluss!</p>
+      </div>
+    </div>
+
+    <div class="aufg">
+      <span class="aufg-nr">2</span>
+      <div class="aufg-body">
+        <p><strong>Spannung messen (Voltmeter):</strong> Das Messgerät wird PARALLEL zum Bauteil geschaltet — es misst den „Druck" zwischen zwei Punkten. Drehschalter auf „V". Rote Buchse: „VΩ".</p>
+      </div>
+    </div>
+
+    <div class="aufg">
+      <span class="aufg-nr">3</span>
+      <div class="aufg-body">
+        <p><strong>Zeichne in den Schaltplan ein:</strong> Wo schließt du das Amperemeter an, um den Strom durch R₁ zu messen? Wo das Voltmeter, um die Spannung über R₁ zu messen?</p>
+        <p style="font-family:var(--font-mono); color:var(--txt3); margin-top:8px;">
+          ┌──[R₁]──[R₂]──┐<br>
+          │               │<br>
+          └──[ 🔋 ]───────┘
+        </p>
+      </div>
+    </div>
+
+    <div class="denkfrage">💭 Was passiert, wenn du das Amperemeter versehentlich parallel anschließt? Warum ist das gefährlich?</div>
+
+    <div class="loesung">
+      <h4>Lösung (Lehrermodus)</h4>
+      <p>Amperemeter IN REIHE vor oder nach R₁. Voltmeter PARALLEL zu R₁ (von einem Ende zum anderen). Bei parallelem Amperemeter: Kurzschluss → Sicherung des Multimeters brennt durch (Innenwiderstand ≈ 0).</p>
+    </div>
+  </div>
+
+  <!-- AB 2 -->
+  <div class="ab-card">
+    <div class="ab-header">
+      <span class="ab-nr">AB 2</span>
+      <h3>Reihe vs. Parallel — Der große Vergleich</h3>
+      <p style="color:var(--txt3)">Einsatz: DS 5 · Tabelle zum Ausfüllen</p>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Eigenschaft</th><th>Reihenschaltung</th><th>Parallelschaltung</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Schaltskizze</strong></td><td style="height:60px; color:var(--txt3);">[Zeichne hier]</td><td style="color:var(--txt3);">[Zeichne hier]</td></tr>
+          <tr><td><strong>Strom I</strong></td><td style="color:var(--txt3);">[Ausfüllen]</td><td style="color:var(--txt3);">[Ausfüllen]</td></tr>
+          <tr><td><strong>Spannung U</strong></td><td style="color:var(--txt3);">[Ausfüllen]</td><td style="color:var(--txt3);">[Ausfüllen]</td></tr>
+          <tr><td><strong>R<sub>ges</sub></strong></td><td style="color:var(--txt3);">[Formel]</td><td style="color:var(--txt3);">[Formel]</td></tr>
+          <tr><td><strong>Wenn ein Bauteil ausfällt?</strong></td><td style="color:var(--txt3);">[Was passiert?]</td><td style="color:var(--txt3);">[Was passiert?]</td></tr>
+          <tr><td><strong>Alltagsbeispiel</strong></td><td style="color:var(--txt3);">[Beispiel]</td><td style="color:var(--txt3);">[Beispiel]</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="denkfrage" style="margin-top:16px;">💭 Zeichne eine gemischte Schaltung, in der BEIDES vorkommt. Beschrifte die Reihen- und Parallelteile.</div>
+
+    <div class="loesung">
+      <h4>Lösung (Lehrermodus)</h4>
+      <table>
+        <thead><tr><th>Eigenschaft</th><th>Reihenschaltung</th><th>Parallelschaltung</th></tr></thead>
+        <tbody>
+          <tr><td>Strom</td><td>Überall gleich: I = I₁ = I₂ = I₃</td><td>Teilt sich: I<sub>ges</sub> = I₁ + I₂ + I₃</td></tr>
+          <tr><td>Spannung</td><td>Teilt sich: U<sub>ges</sub> = U₁ + U₂ + U₃</td><td>Überall gleich: U = U₁ = U₂ = U₃</td></tr>
+          <tr><td>R<sub>ges</sub></td><td>R<sub>ges</sub> = R₁ + R₂ + R₃</td><td>1/R<sub>ges</sub> = 1/R₁ + 1/R₂ + 1/R₃</td></tr>
+          <tr><td>Ausfall</td><td>Alles aus!</td><td>Rest funktioniert weiter</td></tr>
+          <tr><td>Alltag</td><td>Lichterkette</td><td>Steckdosen im Haus</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- AB 3 -->
+  <div class="ab-card">
+    <div class="ab-header">
+      <span class="ab-nr">AB 3</span>
+      <h3>Kirchhoff-Knobelkarten (3 Niveaus)</h3>
+      <p style="color:var(--txt3)">Einsatz: DS 6 · Laminierte A5-Karten, farbcodiert</p>
+    </div>
+
+    <div class="grid3">
+      <div style="background:rgba(0,223,150,.08); border:1px solid var(--acc); border-radius:var(--radius-sm); padding:12px;">
+        <h4 style="color:var(--acc);">🟢 Niveau 1</h4>
+        <p>R₁ = 100 Ω und R₂ = 200 Ω in Reihe. U<sub>ges</sub> = 9 V.</p>
+        <p>Berechne: R<sub>ges</sub>, I, U₁, U₂.</p>
+        <div class="loesung">
+          <p>R<sub>ges</sub> = 300 Ω · I = 9V/300Ω = 0,03 A · U₁ = 3 V · U₂ = 6 V</p>
+        </div>
+      </div>
+
+      <div style="background:rgba(255,200,87,.08); border:1px solid var(--gold); border-radius:var(--radius-sm); padding:12px;">
+        <h4 style="color:var(--gold);">🟡 Niveau 2</h4>
+        <p>R₁ = 100 Ω in Reihe mit R₂‖R₃ (R₂ = 200 Ω, R₃ = 200 Ω). U<sub>ges</sub> = 12 V.</p>
+        <p>Berechne alles: R<sub>ges</sub>, I<sub>ges</sub>, alle U, alle I.</p>
+        <div class="loesung">
+          <p>R₂₃ = 100 Ω · R<sub>ges</sub> = 200 Ω · I<sub>ges</sub> = 0,06 A · U₁ = 6 V · U₂₃ = 6 V · I₂ = I₃ = 0,03 A</p>
+        </div>
+      </div>
+
+      <div style="background:rgba(255,107,107,.08); border:1px solid var(--err); border-radius:var(--radius-sm); padding:12px;">
+        <h4 style="color:var(--err);">🔴 Niveau 3</h4>
+        <p>Gemischt: (R₁‖R₂) in Reihe mit (R₃‖R₄). R₁=R₂=200Ω, R₃=300Ω, R₄=600Ω. U<sub>ges</sub>=15V.</p>
+        <p>Berechne alles. Welcher Widerstand nimmt die meiste Leistung auf?</p>
+        <div class="loesung">
+          <p>R₁₂ = 100 Ω · R₃₄ = 200 Ω · R<sub>ges</sub> = 300 Ω · I<sub>ges</sub> = 0,05 A · U₁₂ = 5 V · U₃₄ = 10 V · P₃ = 10²/300 = 0,33 W (meiste Leistung)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AB 4 -->
+  <div class="ab-card">
+    <div class="ab-header">
+      <span class="ab-nr">AB 4</span>
+      <h3>Stromkosten-Rechner</h3>
+      <p style="color:var(--txt3)">Einsatz: DS 7 · Berechne die Kosten deines Zimmers!</p>
+    </div>
+
+    <p style="margin-bottom:8px;">Aktueller Strompreis: ca. <strong>0,35 €/kWh</strong> (2025). Vor 5 Jahren: ca. 0,28 €/kWh. Warum steigt der Preis? Fossile Brennstoffe (Benzin ≈ 1,70 €/L, Gas, Öl) werden teurer — Abhängigkeit, Konflikte, CO₂-Abgabe.</p>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Gerät</th><th>Leistung (W)</th><th>Stunden/Tag</th><th>kWh/Jahr</th><th>Kosten 2025</th><th>Kosten 2020</th></tr></thead>
+        <tbody>
+          <tr><td>Handy-Ladegerät</td><td>5</td><td style="color:var(--txt3);">[___]</td><td style="color:var(--txt3);">[rechne]</td><td style="color:var(--txt3);">[___]</td><td style="color:var(--txt3);">[___]</td></tr>
+          <tr><td>Laptop</td><td>45</td><td style="color:var(--txt3);">[___]</td><td style="color:var(--txt3);">[rechne]</td><td style="color:var(--txt3);">[___]</td><td style="color:var(--txt3);">[___]</td></tr>
+          <tr><td>Spielkonsole</td><td>120</td><td style="color:var(--txt3);">[___]</td><td style="color:var(--txt3);">[rechne]</td><td style="color:var(--txt3);">[___]</td><td style="color:var(--txt3);">[___]</td></tr>
+          <tr><td>Haartrockner</td><td>1800</td><td style="color:var(--txt3);">[___]</td><td style="color:var(--txt3);">[rechne]</td><td style="color:var(--txt3);">[___]</td><td style="color:var(--txt3);">[___]</td></tr>
+          <tr><td>LED-Lampe</td><td>10</td><td style="color:var(--txt3);">[___]</td><td style="color:var(--txt3);">[rechne]</td><td style="color:var(--txt3);">[___]</td><td style="color:var(--txt3);">[___]</td></tr>
+          <tr><td>Fernseher</td><td>100</td><td style="color:var(--txt3);">[___]</td><td style="color:var(--txt3);">[rechne]</td><td style="color:var(--txt3);">[___]</td><td style="color:var(--txt3);">[___]</td></tr>
+          <tr style="font-weight:700;"><td>GESAMT</td><td></td><td></td><td style="color:var(--txt3);">[___]</td><td style="color:var(--txt3);">[___]</td><td style="color:var(--txt3);">[___]</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p style="margin-top:12px;"><strong>Formel:</strong> kWh/Jahr = Leistung(W) × Stunden/Tag × 365 ÷ 1000</p>
+
+    <div class="denkfrage">💭 Wo könntest du am einfachsten Strom sparen? Wie viel Geld spart ihr als Familie, wenn der Preis wieder auf 0,28 €/kWh sinkt?</div>
+  </div>
+
+  <!-- AB 5 -->
+  <div class="ab-card">
+    <div class="ab-header">
+      <span class="ab-nr">AB 5</span>
+      <h3>Elektromagnet-Protokoll</h3>
+      <p style="color:var(--txt3)">Einsatz: DS 9 · Messprotokoll</p>
+    </div>
+
+    <p><strong>Forschungsfrage:</strong> Wovon hängt die Stärke eines Elektromagneten ab?</p>
+
+    <div style="overflow-x:auto; margin-top:12px;">
+      <table>
+        <thead><tr><th>Versuch</th><th>Windungen</th><th>Strom (A)</th><th>Kern</th><th>Büroklammern</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>10</td><td style="color:var(--txt3);">[messen]</td><td>Nagel</td><td style="color:var(--txt3);">[zählen]</td></tr>
+          <tr><td>2</td><td>20</td><td style="color:var(--txt3);">[messen]</td><td>Nagel</td><td style="color:var(--txt3);">[zählen]</td></tr>
+          <tr><td>3</td><td>30</td><td style="color:var(--txt3);">[messen]</td><td>Nagel</td><td style="color:var(--txt3);">[zählen]</td></tr>
+          <tr><td>4</td><td>20</td><td style="color:var(--txt3);">[mehr Strom]</td><td>Nagel</td><td style="color:var(--txt3);">[zählen]</td></tr>
+          <tr><td>5</td><td>20</td><td style="color:var(--txt3);">[messen]</td><td>Ohne Kern</td><td style="color:var(--txt3);">[zählen]</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="denkfrage" style="margin-top:12px;">💭 Formuliere eine Regel: „Je mehr _____, desto stärker der Elektromagnet." Welcher Faktor hat den größten Einfluss?</div>
+  </div>
+
+  <!-- AB 6 -->
+  <div class="ab-card">
+    <div class="ab-header">
+      <span class="ab-nr">AB 6</span>
+      <h3>Motor-Bauanleitung (3D-Druck)</h3>
+      <p style="color:var(--txt3)">Einsatz: DS 11 · Bebilderte Schritt-für-Schritt-Anleitung</p>
+    </div>
+
+    <div class="aufg"><span class="aufg-nr">1</span><div class="aufg-body"><strong>Spule wickeln:</strong> 30–40 Windungen Kupferlackdraht um den Rotor-Körper. Beide Enden ca. 5 cm überstehen lassen. Mit Schleifpapier die Enden auf EINER Seite blank kratzen (→ Kommutator-Effekt).</div></div>
+    <div class="aufg"><span class="aufg-nr">2</span><div class="aufg-body"><strong>Rotor einsetzen:</strong> Achse (Stahlstift) durch den Rotor stecken. In die Lageraufnahmen einsetzen. Prüfen: Dreht sich der Rotor frei?</div></div>
+    <div class="aufg"><span class="aufg-nr">3</span><div class="aufg-body"><strong>Magnete positionieren:</strong> 2 Neodym-Magnete in die Grundplatte einsetzen (gegenüberliegend, verschiedene Pole nach innen!). Abstand zur Spule: so nah wie möglich ohne zu schleifen.</div></div>
+    <div class="aufg"><span class="aufg-nr">4</span><div class="aufg-body"><strong>Bürsten anschließen:</strong> Kupferdraht-Bürsten in den Halter. Die blanken Drahtenden der Spule müssen die Bürsten berühren.</div></div>
+    <div class="aufg"><span class="aufg-nr">5</span><div class="aufg-body"><strong>Testen:</strong> Batterie (3V oder 4,5V) an die Bürsten. Leichter Anschubs nötig? → Motor sollte drehen!</div></div>
+
+    <div style="background:rgba(255,107,107,.08); border:1px solid var(--err); border-radius:var(--radius-sm); padding:12px; margin-top:12px;">
+      <h4 style="color:var(--err);">⚠️ Troubleshooting</h4>
+      <ul style="padding-left:20px; color:var(--txt2);">
+        <li>Dreht nicht? → Isolation am Drahtende nicht abgekratzt? Schleifpapier!</li>
+        <li>Dreht nur bei Anschubs? → Magnete näher, mehr Windungen, oder Kommutator prüfen</li>
+        <li>Dreht falsch? → Magnete umdrehen (Pole vertauschen)</li>
+      </ul>
+    </div>
+
+    <div class="denkfrage" style="margin-top:12px;">💭 <strong>BONUS:</strong> Dreht den Motor per Hand und schließt statt der Batterie eine LED an. Leuchtet sie? Warum? Euer Motor ist jetzt ein ___________!</div>
+  </div>
+
+  <!-- AB 7 -->
+  <div class="ab-card">
+    <div class="ab-header">
+      <span class="ab-nr">AB 7</span>
+      <h3>Klausur-Trainingslauf</h3>
+      <p style="color:var(--txt3)">Einsatz: DS 12 · Exakt wie die Klausur aufgebaut</p>
+    </div>
+    <p style="color:var(--txt2); margin-bottom:12px;">→ Siehe Tab „Klausur" für die vollständige Übungsklausur mit Erwartungshorizont.</p>
+  </div>
+</div>
+
+<!-- ==================== TAB: LEHRPLAN ==================== -->
+<div class="tab" id="tab-klp">
+  <h2>🎯 KLP NRW Physik Sek I — Abgleich</h2>
+
+  <div class="score-grid">
+    <div class="score-item">
+      <span class="score-zahl" style="color:var(--acc);">10/10</span>
+      <span class="score-label">Stromkreise</span>
+    </div>
+    <div class="score-item">
+      <span class="score-zahl" style="color:var(--acc);">8/8</span>
+      <span class="score-label">Magnetismus + Induktion</span>
+    </div>
+    <div class="score-item">
+      <span class="score-zahl" style="color:var(--acc);">6/6</span>
+      <span class="score-label">Prozesskompetenzen</span>
+    </div>
+    <div class="score-item">
+      <span class="score-zahl" style="color:var(--gold);">3/3</span>
+      <span class="score-label">AFB-Bereiche</span>
+    </div>
+  </div>
+
+  <h3 style="margin-top:24px;">Inhaltsfeld: Elektrizität (Akt 1)</h3>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead><tr><th>#</th><th>KLP-Kompetenz</th><th>DS</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>E1</td><td>Ladung und elektrischer Strom als Grundgrößen beschreiben</td><td>1, 2</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>E2</td><td>Spannung als Antrieb für Strom erklären</td><td>2, 3</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>E3</td><td>Ohmsches Gesetz anwenden (U = R · I)</td><td>3</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>E4</td><td>Reihen- und Parallelschaltung beschreiben und berechnen</td><td>4, 5</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>E5</td><td>Kirchhoffsche Regeln (Knoten + Maschen) anwenden</td><td>4, 5, 6</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>E6</td><td>Gemischte Schaltungen analysieren</td><td>6, 8</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>E7</td><td>Elektrische Leistung P = U · I berechnen</td><td>7</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>E8</td><td>Elektrische Energie W = P · t berechnen, kWh umrechnen</td><td>7</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>E9</td><td>Gefahren des elektrischen Stroms beschreiben</td><td>7</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>E10</td><td>Schutzmaßnahmen (Sicherung, FI-Schalter) erklären</td><td>7</td><td><span class="status ok">✅</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="margin-top:24px;">Inhaltsfeld: Magnetismus + Induktion (Akt 2)</h3>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead><tr><th>#</th><th>KLP-Kompetenz</th><th>DS</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>M1</td><td>Magnetfelder beschreiben und Feldlinienbilder zeichnen</td><td>9</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>M2</td><td>Zusammenhang Strom ↔ Magnetfeld erklären (Elektromagnet)</td><td>9</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>M3</td><td>Elektromagnetische Induktion beschreiben</td><td>10</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>M4</td><td>Einflussfaktoren auf Induktionsspannung benennen</td><td>10</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>M5</td><td>Lorentzkraft qualitativ beschreiben</td><td>11</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>M6</td><td>Motor-/Generator-Prinzip erklären</td><td>11, 12</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>M7</td><td>Transformator: U₁/U₂ = N₁/N₂ anwenden</td><td>12</td><td><span class="status ok">✅</span></td></tr>
+        <tr><td>M8</td><td>Energieversorgung und -transport beschreiben</td><td>12</td><td><span class="status ok">✅</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="margin-top:24px;">Prozesskompetenzen</h3>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead><tr><th>Bereich</th><th>Kompetenz</th><th>Schwerpunkt-DS</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="4" style="color:var(--acc); font-weight:700;">UF</td><td>UF1 Wiedergabe</td><td>1, 2, 4, 5, 7, 9</td></tr>
+        <tr><td>UF2 Auswahl</td><td>2, 3, 6, 7, 10</td></tr>
+        <tr><td>UF3 Systematisierung</td><td>1, 4, 5, 9</td></tr>
+        <tr><td>UF4 Vernetzung</td><td>3, 4, 5, 6, 7, 8, 12</td></tr>
+        <tr><td rowspan="4" style="color:var(--acc); font-weight:700;">E</td><td>E2 Beobachten</td><td>1, 2, 9, 10</td></tr>
+        <tr><td>E4 Untersuchen</td><td>1–6, 9, 10, 11</td></tr>
+        <tr><td>E5 Auswerten</td><td>2–7, 10</td></tr>
+        <tr><td>E7 Reflektieren</td><td>6, 8, 11</td></tr>
+        <tr><td rowspan="4" style="color:var(--acc); font-weight:700;">K</td><td>K1 Darstellen</td><td>1, 8, 9, 11</td></tr>
+        <tr><td>K2 Informieren</td><td>2, 4</td></tr>
+        <tr><td>K3 Argumentieren</td><td>3, 4, 5, 6, 10</td></tr>
+        <tr><td>K4 Publizieren</td><td>6, 7, 8, 11</td></tr>
+        <tr><td rowspan="3" style="color:var(--acc); font-weight:700;">B</td><td>B1 Bewertungskriterien</td><td>7, 12</td></tr>
+        <tr><td>B2 Entscheidungen</td><td>7, 12</td></tr>
+        <tr><td>B3 Werte und Normen</td><td>7, 12</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="margin-top:24px;">AFB-Verteilung</h3>
+  <div class="grid3">
+    <div class="card" style="text-align:center;">
+      <span style="font-size:2rem; font-weight:700; color:var(--acc);">~25%</span>
+      <p>AFB I — Reproduzieren</p>
+      <p style="color:var(--txt3); font-size:.85rem;">Grundwissen, Begriffe, Formeln</p>
+    </div>
+    <div class="card" style="text-align:center;">
+      <span style="font-size:2rem; font-weight:700; color:var(--gold);">~55%</span>
+      <p>AFB II — Zusammenhänge</p>
+      <p style="color:var(--txt3); font-size:.85rem;">Berechnen, Analysieren, Erklären</p>
+    </div>
+    <div class="card" style="text-align:center;">
+      <span style="font-size:2rem; font-weight:700; color:var(--orange);">~20%</span>
+      <p>AFB III — Transfer</p>
+      <p style="color:var(--txt3); font-size:.85rem;">Bewerten, Entwerfen, Reflektieren</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TAB: KLAUSUR ==================== -->
+<div class="tab" id="tab-klausur">
+  <div class="klausur-header">
+    <h2>Musterklausur: BLACKOUT — Zertifizierungsprüfung</h2>
+    <p>Klasse 10 · 90 Minuten · 60 Punkte · Hilfsmittel: Taschenrechner, Formelsammlung</p>
+  </div>
+
+  <!-- Aufgabe 1 -->
+  <div class="card">
+    <h3>Aufgabe 1: Grundwissen Stromkreise <span class="punkte">(15 Punkte, AFB I)</span></h3>
+
+    <div class="aufg"><span class="aufg-nr">a</span><div class="aufg-body">
+      <p>Zeichne den Schaltplan eines Stromkreises mit: Spannungsquelle (12 V), Schalter, LED und Vorwiderstand (220 Ω). Verwende genormte Schaltsymbole. <span class="punkte">(4P)</span></p>
+      <div class="loesung"><p>Korrekter Schaltplan mit allen 4 Symbolen in Reihe, Stromrichtung markiert.</p></div>
+    </div></div>
+
+    <div class="aufg"><span class="aufg-nr">b</span><div class="aufg-body">
+      <p>Zeichne in deinen Schaltplan ein, wo du ein Amperemeter und ein Voltmeter anschließen würdest, um Strom durch die LED und Spannung über der LED zu messen. Begründe die Position. <span class="punkte">(3P)</span></p>
+      <div class="loesung"><p>Amperemeter in Reihe (vor/nach LED), Voltmeter parallel zur LED. Begründung: A misst Durchfluss, V misst Druckunterschied.</p></div>
+    </div></div>
+
+    <div class="aufg"><span class="aufg-nr">c</span><div class="aufg-body">
+      <p>Erkläre den Unterschied zwischen Reihen- und Parallelschaltung in Bezug auf (i) die Stromstärke und (ii) die Spannung. <span class="punkte">(4P)</span></p>
+      <div class="loesung"><p>Reihe: I überall gleich, U teilt sich. Parallel: U überall gleich, I teilt sich (je 2P).</p></div>
+    </div></div>
+
+    <div class="aufg"><span class="aufg-nr">d</span><div class="aufg-body">
+      <p>Nenne zwei Gefahren des elektrischen Stroms und erkläre die Funktion eines FI-Schalters. <span class="punkte">(4P)</span></p>
+      <div class="loesung"><p>Gefahren: Herzkammerflimmern (ab 50 mA), Verbrennungen. FI: Vergleicht Strom hin/zurück, bei Differenz >30 mA → Abschaltung in 0,03 s. Schützt vor tödlichem Fehlerstrom.</p></div>
+    </div></div>
+  </div>
+
+  <!-- Aufgabe 2 -->
+  <div class="card">
+    <h3>Aufgabe 2: Gemischte Schaltung <span class="punkte">(20 Punkte, AFB II)</span></h3>
+
+    <p>Gegeben ist folgende Schaltung: R₁ = 100 Ω in Reihe mit einer Parallelschaltung aus R₂ = 200 Ω und R₃ = 300 Ω. Die Spannungsquelle liefert U<sub>ges</sub> = 12 V.</p>
+
+    <div class="aufg"><span class="aufg-nr">a</span><div class="aufg-body">
+      <p>Berechne den Ersatzwiderstand der Parallelschaltung R₂ ‖ R₃. <span class="punkte">(4P)</span></p>
+      <div class="loesung"><p>1/R₂₃ = 1/200 + 1/300 = 3/600 + 2/600 = 5/600 → R₂₃ = 120 Ω</p></div>
+    </div></div>
+
+    <div class="aufg"><span class="aufg-nr">b</span><div class="aufg-body">
+      <p>Berechne den Gesamtwiderstand R<sub>ges</sub>. <span class="punkte">(3P)</span></p>
+      <div class="loesung"><p>R<sub>ges</sub> = R₁ + R₂₃ = 100 + 120 = 220 Ω</p></div>
+    </div></div>
+
+    <div class="aufg"><span class="aufg-nr">c</span><div class="aufg-body">
+      <p>Berechne den Gesamtstrom I<sub>ges</sub>. <span class="punkte">(3P)</span></p>
+      <div class="loesung"><p>I<sub>ges</sub> = U/R = 12/220 ≈ 0,0545 A ≈ 54,5 mA</p></div>
+    </div></div>
+
+    <div class="aufg"><span class="aufg-nr">d</span><div class="aufg-body">
+      <p>Berechne U₁ (über R₁) und U₂₃ (über der Parallelschaltung). Überprüfe mit der Maschenregel. <span class="punkte">(4P)</span></p>
+      <div class="loesung"><p>U₁ = I · R₁ = 0,0545 · 100 ≈ 5,45 V · U₂₃ = I · R₂₃ = 0,0545 · 120 ≈ 6,55 V · Check: 5,45 + 6,55 = 12 V ✓</p></div>
+    </div></div>
+
+    <div class="aufg"><span class="aufg-nr">e</span><div class="aufg-body">
+      <p>Berechne I₂ und I₃. Überprüfe mit der Knotenregel. <span class="punkte">(3P)</span></p>
+      <div class="loesung"><p>I₂ = U₂₃/R₂ = 6,55/200 ≈ 32,7 mA · I₃ = U₂₃/R₃ = 6,55/300 ≈ 21,8 mA · Check: 32,7 + 21,8 ≈ 54,5 mA ✓</p></div>
+    </div></div>
+
+    <div class="aufg"><span class="aufg-nr">f</span><div class="aufg-body">
+      <p>Berechne die Gesamtleistung und die Energie, die in 2 Stunden umgesetzt wird. <span class="punkte">(3P)</span></p>
+      <div class="loesung"><p>P = U · I = 12 · 0,0545 ≈ 0,654 W · W = P · t = 0,654 · 2 = 1,31 Wh ≈ 0,00131 kWh</p></div>
+    </div></div>
+  </div>
+
+  <!-- Aufgabe 3 -->
+  <div class="card">
+    <h3>Aufgabe 3: Induktion + Generator <span class="punkte">(15 Punkte, AFB II)</span></h3>
+
+    <div class="aufg"><span class="aufg-nr">a</span><div class="aufg-body">
+      <p>Beschreibe ein Experiment, mit dem du zeigen kannst, dass ein Magnetfeld eine Spannung erzeugen kann. Nenne die benötigten Materialien und beschreibe die Durchführung. <span class="punkte">(4P)</span></p>
+      <div class="loesung"><p>Material: Spule, Stabmagnet, Galvanometer/Voltmeter. Durchführung: Spule an Messgerät, Magnet in/durch Spule bewegen → Ausschlag. Magnet still → kein Ausschlag. Induktion braucht Änderung.</p></div>
+    </div></div>
+
+    <div class="aufg"><span class="aufg-nr">b</span><div class="aufg-body">
+      <p>Nenne drei Möglichkeiten, wie du die Induktionsspannung vergrößern kannst. Begründe jeweils. <span class="punkte">(6P)</span></p>
+      <div class="loesung"><p>(1) Schnellere Bewegung → schnellere Feldänderung. (2) Mehr Windungen → mehr Spannung pro Windung. (3) Stärkerer Magnet → größere Feldänderung. Je 2P.</p></div>
+    </div></div>
+
+    <div class="aufg"><span class="aufg-nr">c</span><div class="aufg-body">
+      <p>Ein Transformator hat 500 Windungen auf der Primärseite und 50 auf der Sekundärseite. Die Primärspannung beträgt 230 V. Berechne die Sekundärspannung und erkläre, ob es ein Hoch- oder Runtertransformator ist. <span class="punkte">(5P)</span></p>
+      <div class="loesung"><p>U₁/U₂ = N₁/N₂ → 230/U₂ = 500/50 → U₂ = 230 · 50/500 = 23 V. Runtertransformator (U wird kleiner, weil N₂ < N₁).</p></div>
+    </div></div>
+  </div>
+
+  <!-- Aufgabe 4 -->
+  <div class="card">
+    <h3>Aufgabe 4: Energieversorgung — Transfer <span class="punkte">(10 Punkte, AFB III)</span></h3>
+
+    <div class="aufg"><span class="aufg-nr">a</span><div class="aufg-body">
+      <p>Die Schulcafeteria (230 V, Sicherung 16 A) betreibt: Kaffeemaschine (1200 W), Mikrowelle (800 W), Toaster (900 W), Kühlschrank (100 W). Berechne den Gesamtstrom. Fliegt die Sicherung? <span class="punkte">(4P)</span></p>
+      <div class="loesung"><p>P<sub>ges</sub> = 3000 W → I = P/U = 3000/230 ≈ 13,0 A. Sicherung 16 A → fliegt NICHT (13 A < 16 A).</p></div>
+    </div></div>
+
+    <div class="aufg"><span class="aufg-nr">b</span><div class="aufg-body">
+      <p>Die Cafeteria-Leiterin will einen Wasserkocher (2000 W) dazuschalten. Bewerte, ob das sicher ist. Schlage eine Lösung vor. <span class="punkte">(6P)</span></p>
+      <div class="loesung"><p>P<sub>neu</sub> = 5000 W → I = 5000/230 ≈ 21,7 A > 16 A → Sicherung fliegt! Lösung: Geräte auf 2 Stromkreise verteilen (z.B. Kaffeemaschine + Wasserkocher auf Kreis 2). Alternativ: Nicht alle gleichzeitig. (4P Berechnung + Bewertung, 2P Lösung)</p></div>
+    </div></div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h3>Bewertungsschlüssel</h3>
+    <table>
+      <thead><tr><th>Note</th><th>Punkte</th><th>Prozent</th></tr></thead>
+      <tbody>
+        <tr><td>sehr gut (1)</td><td>52–60</td><td>≥ 87%</td></tr>
+        <tr><td>gut (2)</td><td>43–51</td><td>≥ 72%</td></tr>
+        <tr><td>befriedigend (3)</td><td>35–42</td><td>≥ 58%</td></tr>
+        <tr><td>ausreichend (4)</td><td>27–34</td><td>≥ 45%</td></tr>
+        <tr><td>mangelhaft (5)</td><td>12–26</td><td>≥ 20%</td></tr>
+        <tr><td>ungenügend (6)</td><td>0–11</td><td>< 20%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== TAB: MATERIAL ==================== -->
+<div class="tab" id="tab-material">
+  <h2>📦 Material + Ressourcen</h2>
+
+  <div class="grid2">
+    <!-- Stadtplan -->
+    <div class="card">
+      <h3>🗺️ Stadtplan-Bauanleitung (Blackout-Map)</h3>
+      <p>Großer Stadtplan (A1) an der Wand, bleibt die gesamte Reihe über hängen.</p>
+      <h4 style="margin-top:12px; color:var(--gold);">Beste Variante (Meta-Lernen!)</h4>
+      <p>Echte LEDs hinter dem Plan! Jedes der 12 Viertel hat 1–2 gelbe LEDs über Kippschalter. Alles an einer 9V-Batterie mit Vorwiderständen. Der Stadtplan IST ein Parallelstromkreis → thematisieren in DS 5!</p>
+      <h4 style="margin-top:12px;">Viertel-Zuordnung</h4>
+      <ul style="padding-left:20px; color:var(--txt2);">
+        <li>DS 1: 🏥 Krankenhaus (Mitte)</li>
+        <li>DS 2: 🏘️ Wohnviertel Nord</li>
+        <li>DS 3: 🏭 Industriegebiet</li>
+        <li>DS 4: 🏛️ Altstadt (Lichterkette!)</li>
+        <li>DS 5: 🏫 Schulviertel</li>
+        <li>DS 6: 🏢 Südstadt + Rathaus</li>
+        <li>DS 7: 🏪 Gewerbegebiet</li>
+        <li>DS 8: ⛽ Stadtrand (Diesel-Aggregat)</li>
+        <li>DS 9: 🔌 Umspannwerk</li>
+        <li>DS 10: 🌬️ Windpark</li>
+        <li>DS 11: ⚙️ Kraftwerk</li>
+        <li>DS 12: 💡 <strong>ALLES leuchtet!</strong></li>
+      </ul>
+      <h4 style="margin-top:12px;">Ritual</h4>
+      <p style="color:var(--txt2);">Ende jeder DS: Klasse versammelt sich. Ein/e SuS darf den Schalter umlegen. 30 Sekunden — schafft Gemeinschaft und sichtbaren Fortschritt.</p>
+    </div>
+
+    <!-- 3D-Druck -->
+    <div class="card">
+      <h3>🖨️ 3D-Druck: Elektromotor (DS 11)</h3>
+      <h4 style="margin-top:8px;">STL-Teile (pro Gruppe)</h4>
+      <ul style="padding-left:20px; color:var(--txt2);">
+        <li><strong>Grundplatte</strong> — Neodym-Magnete einsetzen (2 Vertiefungen)</li>
+        <li><strong>Rotorhalterung</strong> — Spulenträger mit Achsdurchführung</li>
+        <li><strong>Lageraufnahme</strong> (2×) — für Stahlstift-Achse</li>
+        <li><strong>Kommutator-/Bürstenhalter</strong></li>
+      </ul>
+      <h4 style="margin-top:12px;">Zusatzmaterial (bestellen!)</h4>
+      <ul style="padding-left:20px; color:var(--txt2);">
+        <li>Kupferlackdraht 0,5 mm (Rolle)</li>
+        <li>Neodym-Magnete 10×5 mm (2 pro Gruppe)</li>
+        <li>Stahlstifte/Nägel als Achsen</li>
+        <li>Schleifpapier (Körnung 120)</li>
+        <li>Krokodilklemmen</li>
+      </ul>
+      <p style="color:var(--txt3); margin-top:8px;">Design: Maximal einfach, in 1–2h druckbar, robust für Schülerbetrieb.</p>
+    </div>
+  </div>
+
+  <!-- PhET -->
+  <div class="card" style="margin-top:16px;">
+    <h3>💻 PhET-Simulationen (nur als HA, nie als Experiment-Ersatz!)</h3>
+    <table>
+      <thead><tr><th>Simulation</th><th>DS</th><th>Zweck</th></tr></thead>
+      <tbody>
+        <tr><td>Circuit Construction Kit: DC</td><td>1–6</td><td>Schaltungen frei bauen und messen</td></tr>
+        <tr><td>Ohm's Law</td><td>2–3</td><td>U/R/I-Zusammenhang visuell</td></tr>
+        <tr><td>Magnets and Electromagnets</td><td>9</td><td>Feldlinien und Elektromagnet</td></tr>
+        <tr><td>Faraday's Electromagnetic Lab</td><td>10</td><td>Generator-Simulation</td></tr>
+      </tbody>
+    </table>
+    <p style="color:var(--txt3); margin-top:8px;">Für SuS ohne Internet: Offline-Version (HTML5) auf Schulrechnern bereitstellen.</p>
+  </div>
+
+  <!-- GLOW UP Extra-Material -->
+  <div class="card" style="margin-top:16px; border-color:#c084fc;">
+    <h3 style="color:#c084fc; margin-bottom:12px;">✨ GLOW UP — Extra-Material DS 8</h3>
+    <p style="margin-bottom:10px;">Für das Design-Projekt brauchen die Gruppen:</p>
+    <ul style="padding-left:20px; color:var(--txt2);">
+      <li><strong>Location-Skizze</strong> (A3, Vorlage: leere Raumskizze mit Wänden + Decke)</li>
+      <li><strong>Verbraucher-Karten</strong> (laminiert, A6): Ring Light 45W, LED-Strip 18W/m, Spot 30W, Handy-Lader 10W, Lautsprecher 25W, LED-Kerze 4W — mit Typenschild-Foto</li>
+      <li><strong>Strompreis-Karte</strong> (2025: 0,35 €/kWh) im Format Aufgabenkarte</li>
+      <li><strong>Poster-Vorlage</strong> (A2): Felder für Schaltplan, Berechnung, Kostenübersicht, GLOW UP Name</li>
+    </ul>
+    <p style="color:var(--txt3); margin-top:8px;">Stadtplan wird nicht benötigt. GLOW UP-Gruppen nutzen ihre Location-Skizze als Abschlussprodukt.</p>
+  </div>
+
+  <!-- BTC Checkliste -->
+  <div class="card" style="margin-top:16px;">
+    <h3>✅ BTC-Checkliste</h3>
+    <ul class="checklist">
+      <li>Spielkarten für Zufallsgruppen (3er) besorgen</li>
+      <li>Vertikale Flächen vorbereiten (Whiteboards / Whiteboard-Folie)</li>
+      <li>Non-permanent Marker (1 pro Gruppe, verschiedene Farben)</li>
+      <li>Stadtplan basteln/drucken (A1, mit LED-Option)</li>
+      <li>Multimeter-Führerschein laminieren (AB 1)</li>
+      <li>Kirchhoff-Knobelkarten laminieren (3 Farben, AB 3)</li>
+      <li>Vergleichsbogen Reihe/Parallel laminieren (AB 2)</li>
+      <li>3D-Druck: Motor-Teile drucken (STL pro Gruppe)</li>
+      <li>Kupferlackdraht + Neodym-Magnete bestellen</li>
+      <li>PhET-Simulationen offline bereitstellen</li>
+      <li>Echte Lichterkette besorgen (DS 4, eine Lampe locker)</li>
+      <li>Typenschilder von Haushaltsgeräten fotografieren/laminieren (DS 7)</li>
+      <li>Energiepreis-Diagramm ausdrucken (DS 7, 12)</li>
+      <li>Concept Cartoon Pre-/Post-Test drucken (DS 1 + DS 8) → <em>stromkreise-diagnostik.html</em></li>
+      <li>Gestufte Hilfen drucken + laminieren (5 Typen × 4 Karten) → <em>stromkreise-diagnostik.html</em></li>
+      <li>Seil (ca. 8 m) für Rope-Loop-Modell besorgen (DS 1–2)</li>
+    </ul>
+  </div>
+
+  <!-- Literatur -->
+  <div class="card" style="margin-top:16px;">
+    <h3>📚 Literatur + Hintergrund</h3>
+    <ul style="padding-left:20px; color:var(--txt2);">
+      <li><strong>Peter Liljedahl:</strong> Building Thinking Classrooms in Mathematics (2021) — Grundlage für BTC-Methodik</li>
+      <li><strong>KLP NRW Physik Sek I</strong> (2019/2022) — Inhaltsfelder Elektrizität + Magnetismus</li>
+      <li><strong>PhET Interactive Simulations</strong> — University of Colorado Boulder</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== TAB: DIAGNOSTIK ==================== -->
+<div class="tab" id="tab-diagnostik">
+  <h2>🔬 Diagnostik-Toolkit — Evidenzbasierte Upgrades</h2>
+  <p style="color:var(--txt2); margin-bottom:24px;">Alle 6 Verbesserungen sind direkt in die Stunden integriert (sieh die farbigen Boxen in Akt 1). Druckbare Materialien in <strong>stromkreise-diagnostik.html</strong>.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>📊 Concept Cartoon Pre-/Post-Test</h3>
+      <p style="color:var(--txt2); margin-bottom:10px;">6 Cartoons zu den 5 häufigsten Fehlvorstellungen. Gleicher Test in DS 1 (Pre) und DS 8 (Post) — messbarer Lernzuwachs.</p>
+      <div class="tags"><span class="tag err">Impact: Sehr hoch</span><span class="tag acc">Aufwand: 5 Min</span></div>
+      <p style="margin-top:10px; font-size:.82rem; color:var(--txt3);">Forschung: Concept Cartoons verbessern konzeptuelles Verständnis signifikant (Keogh &amp; Naylor 2000; Dergipark 2023). 75% der SuS verwechseln Strom und Spannung — der Test macht das sichtbar.</p>
+    </div>
+
+    <div class="card">
+      <h3>🔮 POE — Predict-Observe-Explain</h3>
+      <p style="color:var(--txt2); margin-bottom:10px;">Vor JEDEM Experiment eine schriftliche Vorhersage einfordern. Der kognitive Konflikt zwischen Vorhersage und Beobachtung ist der stärkste Hebel gegen Fehlvorstellungen.</p>
+      <div class="tags"><span class="tag err">Impact: Hoch</span><span class="tag acc">Aufwand: 3 Min/Exp.</span></div>
+      <p style="margin-top:10px; font-size:.82rem; color:var(--txt3);">Forschung: POE verbessert Achievement und korrigiert Misconceptions signifikant (Springer 2025; AARE 2001). In DS 1–7 integriert.</p>
+    </div>
+
+    <div class="card">
+      <h3>🪢 Rope-Loop-Modell</h3>
+      <p style="color:var(--txt2); margin-bottom:10px;">Leitanalogie für DS 1–8. Zeigt: Strom wird nicht verbraucht, Ladungsträger existieren bereits, Energie überträgt sich sofort im ganzen Kreis.</p>
+      <div class="tags"><span class="tag err">Impact: Hoch</span><span class="tag gold">Aufwand: 10 Min Einführung</span></div>
+      <p style="margin-top:10px; font-size:.82rem; color:var(--txt3);">Forschung: IOP empfiehlt Rope-Loop als primäre Analogie für 11–14-Jährige. Mehrere Analogien parallel steigern Verständnis (IOPSpark). Material: 1 Seil ~8 m.</p>
+    </div>
+
+    <div class="card">
+      <h3>🚦 Hinge Questions</h3>
+      <p style="color:var(--txt2); margin-bottom:10px;">Eine diagnostische MC-Frage pro DS in der Mitte der Hauptaufgabe. Antworten zeigen sofort: Weiter, kurz klären, oder Lernschleife?</p>
+      <div class="tags"><span class="tag err">Impact: Hoch</span><span class="tag acc">Aufwand: 2 Min/DS</span></div>
+      <p style="margin-top:10px; font-size:.82rem; color:var(--txt3);">Forschung: Formative Assessment mit diagnostischen Fragen (IOPSpark, BEST Programme UK). In DS 1–7 integriert, mit Lehrermodus-Auflösung.</p>
+    </div>
+
+    <div class="card">
+      <h3>🆘 Gestufte Hilfen</h3>
+      <p style="color:var(--txt2); margin-bottom:10px;">4-stufige Hilfekarten für 5 Berechnungstypen (Ohm, Reihe, Parallel, Gemischt, Leistung). SuS nehmen nur die Hilfe, die sie wirklich brauchen.</p>
+      <div class="tags"><span class="tag err">Impact: Hoch</span><span class="tag gold">Aufwand: 1× drucken+laminieren</span></div>
+      <p style="margin-top:10px; font-size:.82rem; color:var(--txt3);">Standard in UK/Singapur. Differenzierung nach unten ohne Bloßstellung — SuS greifen selbst zur passenden Karte.</p>
+    </div>
+
+    <div class="card">
+      <h3>⚡ Strom ≠ Spannung — Konfrontation</h3>
+      <p style="color:var(--txt2); margin-bottom:10px;">Strukturiertes Doppelmessungs-Experiment in DS 2: I überall gleich, U verschieden → Strom und Spannung können nicht dasselbe sein.</p>
+      <div class="tags"><span class="tag err">Impact: Hoch</span><span class="tag acc">Aufwand: 15 Min in DS 2</span></div>
+      <p style="margin-top:10px; font-size:.82rem; color:var(--txt3);">Forschung: ~75% der SuS verwechseln Strom und Spannung (EU-JER 2023). Frühe Konfrontation mit Messdaten ist entscheidend.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:24px;">
+    <h3>📈 Übersicht: Was ist wo eingebaut?</h3>
+    <table>
+      <thead><tr><th>DS</th><th>🔮 POE-Thema</th><th>🚦 Hinge Question</th><th>🪢 Rope-Loop</th><th>🆘 Hilfen</th><th>Sonstiges</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1</strong></td><td>LED umdrehen</td><td>Draht durchschneiden</td><td>Einführung (5')</td><td>—</td><td>📊 Pre-Test</td></tr>
+        <tr><td><strong>2</strong></td><td>I vor/nach Lampe</td><td>I nach Lampe = ?</td><td>Vertiefung</td><td>—</td><td>⚡ Strom≠Spannung</td></tr>
+        <tr><td><strong>3</strong></td><td>U verdoppeln → I?</td><td>R=100Ω, U=6V → I?</td><td>Bezug</td><td>Typ 1: Ohm</td><td>—</td></tr>
+        <tr><td><strong>4</strong></td><td>Lampe entfernen</td><td>Lampe kurzschließen</td><td>—</td><td>Typ 2: Reihe</td><td>—</td></tr>
+        <tr><td><strong>5</strong></td><td>Lampe parallel entfernen</td><td>1 von 2 Lampen entfernen</td><td>—</td><td>Typ 3: Parallel</td><td>—</td></tr>
+        <tr><td><strong>6</strong></td><td>R₂ vergrößern → I₁?</td><td>U über R₁ bei größerem R₂</td><td>—</td><td>Typ 4: Gemischt</td><td>—</td></tr>
+        <tr><td><strong>7</strong></td><td>6V vs. 12V → P?</td><td>Leistungsvergleich</td><td>—</td><td>Typ 5: P &amp; W</td><td>—</td></tr>
+        <tr><td><strong>8</strong></td><td>—</td><td>—</td><td>—</td><td>—</td><td>📊 Post-Test</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card" style="margin-top:16px; border-color:var(--gold);">
+    <h3>📚 Forschungsgrundlagen</h3>
+    <ul style="padding-left:20px; color:var(--txt2); line-height:2;">
+      <li><strong>Misconceptions:</strong> EU-JER (2023): 5 Kategorien — Stromverbrauch, Sequentielles Denken, Verwechslung I/U, Lokales Denken, Konstantstromquelle</li>
+      <li><strong>POE:</strong> AARE (2001), Springer Science &amp; Education (2025) — signifikante Verbesserung bei Konzeptverständnis</li>
+      <li><strong>Concept Cartoons:</strong> Keogh &amp; Naylor (2000), Dergipark/Participatory Educational Research (2023)</li>
+      <li><strong>Rope-Loop-Modell:</strong> IOPSpark — Institute of Physics, empfohlene Primäranalogie für 11–14-Jährige</li>
+      <li><strong>Hinge Questions / Formative Assessment:</strong> BEST Programme UK, IOPSpark Diagnostic Questions</li>
+      <li><strong>Gestufte Hilfen:</strong> Standard in Singapore O-Level Physics, UK GCSE Required Practicals</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== JAVASCRIPT ==================== -->
+<script>
+function showTab(btn, id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function setTrack(track) {
+  if (track === 'glowup') {
+    document.body.classList.add('track-glowup');
+  } else {
+    document.body.classList.remove('track-glowup');
+  }
+  document.querySelectorAll('.track-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.track-btn.' + track).classList.add('active');
+}
+
+function toggleLehrer() {
+  document.body.classList.toggle('lehrer-mode');
+  const btn = document.querySelector('.lehrer-toggle');
+  btn.textContent = document.body.classList.contains('lehrer-mode') ? '👁 Lehrermodus AN' : '👁 Lehrermodus';
+}
+</script>
+
+</body>
+</html>

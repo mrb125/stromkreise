@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StromkreiseLab — Lehrer-Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --acc: #00df96; --acc2: #00b87a;
+  --bg: #0d1117; --surface: #161b22; --surface2: #21262d;
+  --border: #30363d; --text: #e6edf3; --text2: #8b949e;
+  --danger: #f85149; --warn: #d29922; --ok: #3fb950;
+  --font: 'Segoe UI', system-ui, sans-serif;
+  --radius: 12px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── HEADER ── */
+.header {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 14px 24px; display: flex; align-items: center; gap: 12px;
+  position: sticky; top: 0; z-index: 100;
+}
+.header h1 { font-size: 1.1rem; font-weight: 800; }
+.header .spacer { flex: 1; }
+.key-form { display: flex; gap: 8px; align-items: center; }
+.key-form input {
+  padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg); color: var(--text); font-size: 0.82rem;
+  width: 220px; font-family: monospace;
+}
+.key-form input:focus { outline: none; border-color: var(--acc); }
+.btn {
+  padding: 7px 16px; border: none; border-radius: 8px;
+  font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  transition: opacity 0.15s; font-family: var(--font);
+}
+.btn:hover { opacity: 0.85; }
+.btn-acc { background: var(--acc); color: #000; }
+.btn-ghost { background: var(--surface2); color: var(--text); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-sm { padding: 4px 10px; font-size: 0.76rem; }
+
+/* ── NAV TABS ── */
+.tab-nav {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  display: flex; padding: 0 24px; gap: 4px; overflow-x: auto;
+}
+.tab-btn {
+  padding: 11px 18px; border: none; background: none; color: var(--text2);
+  font-size: 0.84rem; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+  white-space: nowrap; font-family: var(--font); transition: color 0.15s;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--acc); border-bottom-color: var(--acc); }
+.tab-content { display: none; padding: 24px; max-width: 1200px; margin: 0 auto; }
+.tab-content.active { display: block; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
+}
+.card h2 { font-size: 1rem; font-weight: 700; margin-bottom: 16px; color: var(--acc); }
+.card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; }
+
+/* ── STATS GRID ── */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+.stat-box {
+  background: var(--surface2); border-radius: 10px; padding: 16px; text-align: center;
+}
+.stat-box .big { font-size: 2rem; font-weight: 900; color: var(--acc); }
+.stat-box .label { font-size: 0.75rem; color: var(--text2); margin-top: 4px; }
+
+/* ── TABLE ── */
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.data-table th {
+  text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border);
+  color: var(--text2); font-weight: 600; white-space: nowrap;
+}
+.data-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--surface2); }
+
+/* ── PROGRESS BAR ── */
+.pbar { height: 8px; border-radius: 4px; background: var(--surface2); overflow: hidden; min-width: 60px; }
+.pbar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+
+/* ── DS GRID (heatmap) ── */
+.ds-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; }
+.ds-cell {
+  aspect-ratio: 1; border-radius: 6px; display: flex; align-items: center;
+  justify-content: center; font-size: 0.72rem; font-weight: 700;
+  cursor: default; transition: transform 0.15s;
+}
+.ds-cell:hover { transform: scale(1.15); z-index: 1; position: relative; }
+
+/* ── TRACK BADGE ── */
+.track-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 12px;
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.track-blackout { background: #1a1a2e; color: #a8d8ff; }
+.track-energy   { background: #1b4332; color: #69f0ae; }
+.track-medizin  { background: #4a0000; color: #ff8a80; }
+.track-solar    { background: #3e1f00; color: #ffcc80; }
+.track-raum     { background: #1a0050; color: #c5b3ff; }
+.track-null     { background: var(--surface2); color: var(--text2); }
+
+/* ── STATUS DOT ── */
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+.dot-ok { background: var(--ok); }
+.dot-warn { background: var(--warn); }
+.dot-never { background: var(--text2); }
+
+/* ── CODE MANAGEMENT ── */
+.code-input-row { display: flex; gap: 8px; margin-bottom: 16px; }
+.code-input-row input {
+  flex: 1; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg); color: var(--text); font-size: 0.88rem;
+  font-family: monospace; text-transform: uppercase;
+}
+.code-input-row input:focus { outline: none; border-color: var(--acc); }
+.bulk-area {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg); color: var(--text); font-size: 0.82rem; font-family: monospace;
+  resize: vertical; min-height: 120px;
+}
+.bulk-area:focus { outline: none; border-color: var(--acc); }
+
+/* ── LOADING / EMPTY ── */
+.loading { text-align: center; padding: 40px; color: var(--text2); }
+.empty { text-align: center; padding: 40px; color: var(--text2); font-style: italic; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 20px; right: 20px; background: var(--surface2);
+  color: var(--text); padding: 10px 18px; border-radius: 10px;
+  font-size: 0.85rem; font-weight: 600; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  transform: translateY(60px); opacity: 0; transition: all 0.3s ease;
+  z-index: 9999; border: 1px solid var(--border);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<div class="header">
+  <span style="font-size:1.4rem">⚡</span>
+  <h1>StromkreiseLab — Lehrer-Dashboard</h1>
+  <div class="spacer"></div>
+  <div class="key-form">
+    <input id="api-key-input" type="password" placeholder="API-Key eingeben …"
+      onkeydown="if(event.key==='Enter')loadAll()">
+    <button class="btn btn-acc" onclick="loadAll()">🔄 Laden</button>
+    <button class="btn btn-ghost" onclick="clearKey()">✕</button>
+  </div>
+</div>
+
+<!-- ═══ TABS ═══ -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('overview')">📊 Übersicht</button>
+  <button class="tab-btn" onclick="switchTab('students')">👥 Schüler</button>
+  <button class="tab-btn" onclick="switchTab('heatmap')">🗺 DS-Heatmap</button>
+  <button class="tab-btn" onclick="switchTab('codes')">🔑 Codes</button>
+</div>
+
+<!-- ═══ TAB: ÜBERSICHT ═══ -->
+<div id="tab-overview" class="tab-content active">
+  <div class="card">
+    <h2>📊 Klassenübersicht</h2>
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-box"><div class="big" id="st-total">—</div><div class="label">Schüler gesamt</div></div>
+      <div class="stat-box"><div class="big" id="st-active">—</div><div class="label">Schon aktiv</div></div>
+      <div class="stat-box"><div class="big" id="st-avg">—</div><div class="label">Ø Abschluss-Quote</div></div>
+      <div class="stat-box"><div class="big" id="st-completed">—</div><div class="label">Ø abgeschl. DS</div></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="card">
+      <h2>🎯 Track-Verteilung</h2>
+      <canvas id="chart-tracks" height="220"></canvas>
+    </div>
+    <div class="card">
+      <h2>📈 DS-Abschluss-Rate</h2>
+      <canvas id="chart-ds" height="220"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB: SCHÜLER ═══ -->
+<div id="tab-students" class="tab-content">
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+      <h2 style="margin:0">👥 Schüler-Details</h2>
+      <input id="student-search" type="text" placeholder="Code / Name suchen …"
+        style="padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:0.82rem;margin-left:auto"
+        oninput="filterStudents()">
+    </div>
+    <div style="overflow-x:auto">
+      <table class="data-table" id="student-table">
+        <thead>
+          <tr>
+            <th>Code / Name</th>
+            <th>Track</th>
+            <th>Abgeschl. DS</th>
+            <th>Ø Score</th>
+            <th>Letzte Aktivität</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="student-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DS-Detail eines Schülers -->
+  <div class="card" id="student-detail" style="display:none">
+    <h2 id="student-detail-title">DS-Detail</h2>
+    <div id="student-detail-body"></div>
+  </div>
+</div>
+
+<!-- ═══ TAB: HEATMAP ═══ -->
+<div id="tab-heatmap" class="tab-content">
+  <div class="card">
+    <h2>🗺 DS-Abschluss-Heatmap (alle Schüler)</h2>
+    <p style="font-size:0.82rem;color:var(--text2);margin-bottom:16px">
+      Jede Zeile = ein Schüler · Jede Spalte = eine DS (1–12) · Farbe = Prozent-Score
+    </p>
+    <div style="display:grid;grid-template-columns: 120px 1fr;gap:8px;align-items:center;margin-bottom:4px">
+      <div style="font-size:0.72rem;color:var(--text2)">DS →</div>
+      <div class="ds-grid" style="aspect-ratio:unset">
+        <div style="text-align:center;font-size:0.7rem;color:var(--text2)" id="hm-ds-headers"></div>
+      </div>
+    </div>
+    <div id="heatmap-body"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:0.75rem;color:var(--text2)">
+      <span>Score:</span>
+      <div style="width:80px;height:10px;border-radius:5px;background:linear-gradient(90deg,#1f2937,#f59e0b,#10b981)"></div>
+      <span>0% → 50% → 100%</span>
+      <span style="margin-left:12px;background:var(--surface2);padding:1px 6px;border-radius:4px">▪</span>
+      <span>nicht bearbeitet</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB: CODES ═══ -->
+<div id="tab-codes" class="tab-content">
+  <div class="card">
+    <h2>🔑 Schüler-Code hinzufügen</h2>
+    <div class="code-input-row">
+      <input id="new-code" type="text" placeholder="CODE (z.B. WOLF42)"
+        oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_\-]/g,'')"
+        onkeydown="if(event.key==='Enter')addCode()">
+      <input id="new-name" type="text" placeholder="Name (optional)"
+        style="padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:0.88rem"
+        onkeydown="if(event.key==='Enter')addCode()">
+      <button class="btn btn-acc" onclick="addCode()">+ Hinzufügen</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📋 Bulk-Import (ein Code pro Zeile)</h2>
+    <p style="font-size:0.82rem;color:var(--text2);margin-bottom:12px">Format: <code>CODE</code> oder <code>CODE Name</code></p>
+    <textarea class="bulk-area" id="bulk-input" placeholder="WOLF42 Max Wolf&#10;ROSE07 Rosa Müller&#10;STAR13"></textarea>
+    <div style="margin-top:10px">
+      <button class="btn btn-acc" onclick="bulkImport()">📥 Importieren</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📋 Vorhandene Codes</h2>
+    <div id="codes-list"><div class="loading">→ Zuerst API-Key eingeben und laden.</div></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─── CONFIG ─── */
+const API_BASE = './api';
+let apiKey = localStorage.getItem('stromlab_apikey') || '';
+let allStudents = [];
+let chartTracks = null, chartDS = null;
+
+/* ─── INIT ─── */
+if (apiKey) {
+  document.getElementById('api-key-input').value = '••••••••';
+  loadAll();
+}
+
+/* ─── TABS ─── */
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', b.textContent.includes(['Übersicht','Schüler','Heatmap','Codes'][i])));
+  // simpler: match by onclick attr
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('onclick').includes("'" + id + "'"));
+  });
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (id === 'codes') loadCodes();
+  if (id === 'heatmap') renderHeatmap();
+}
+
+/* ─── API HELPERS ─── */
+function getKey() {
+  const input = document.getElementById('api-key-input').value;
+  if (input && input !== '••••••••') {
+    apiKey = input;
+    localStorage.setItem('stromlab_apikey', apiKey);
+  }
+  return apiKey;
+}
+
+function clearKey() {
+  apiKey = '';
+  localStorage.removeItem('stromlab_apikey');
+  document.getElementById('api-key-input').value = '';
+  toast('API-Key gelöscht');
+}
+
+async function apiFetch(path, opts = {}) {
+  const k = getKey();
+  const headers = {'X-API-Key': k, 'Content-Type': 'application/json', ...(opts.headers || {})};
+  const r = await fetch(API_BASE + path, {...opts, headers});
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+/* ─── LOAD ALL ─── */
+async function loadAll() {
+  toast('Lade Daten …');
+  try {
+    allStudents = await apiFetch('/results.php');
+    renderOverview();
+    renderStudentTable();
+    renderHeatmap();
+    toast('✅ Daten geladen (' + allStudents.length + ' Schüler)');
+  } catch(e) {
+    toast('❌ Fehler: ' + e.message);
+  }
+}
+
+/* ─── OVERVIEW ─── */
+function renderOverview() {
+  const active = allStudents.filter(s => s.status !== 'never_active');
+  document.getElementById('st-total').textContent = allStudents.length;
+  document.getElementById('st-active').textContent = active.length;
+
+  const avgPct = active.length
+    ? Math.round(active.reduce((a, s) => a + (s.avgScore || 0), 0) / active.length)
+    : 0;
+  const avgDS = active.length
+    ? (active.reduce((a, s) => a + (s.completedCount || 0), 0) / active.length).toFixed(1)
+    : 0;
+  document.getElementById('st-avg').textContent = avgPct + '%';
+  document.getElementById('st-completed').textContent = avgDS;
+
+  // Track chart
+  const trackCounts = {};
+  allStudents.forEach(s => { if (s.track) trackCounts[s.track] = (trackCounts[s.track] || 0) + 1; });
+  const trackColors = {blackout:'#4a90d9', energy:'#69f0ae', medizin:'#ff8a80', solar:'#ffcc80', raum:'#c5b3ff'};
+  const labels = Object.keys(trackCounts);
+  const data = labels.map(l => trackCounts[l]);
+  if (chartTracks) chartTracks.destroy();
+  chartTracks = new Chart(document.getElementById('chart-tracks'), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data, backgroundColor: labels.map(l => trackColors[l] || '#666'), borderWidth: 0 }] },
+    options: { plugins: { legend: { labels: { color: '#e6edf3', font: { size: 12 } } } } }
+  });
+
+  // DS completion chart
+  const dsCounts = Array(12).fill(0);
+  allStudents.forEach(s => {
+    (s.doppelstunden || []).forEach(d => { if (d.completed) dsCounts[d.dsId - 1]++; });
+  });
+  const total = allStudents.length || 1;
+  if (chartDS) chartDS.destroy();
+  chartDS = new Chart(document.getElementById('chart-ds'), {
+    type: 'bar',
+    data: {
+      labels: Array.from({length:12}, (_,i) => 'DS '+(i+1)),
+      datasets: [{
+        label: 'Abgeschlossen',
+        data: dsCounts.map(c => Math.round(c / total * 100)),
+        backgroundColor: dsCounts.map(c => {
+          const p = c / total;
+          return p >= 0.7 ? '#3fb950' : p >= 0.4 ? '#d29922' : '#f85149';
+        }),
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { min: 0, max: 100, ticks: { color: '#8b949e', callback: v => v + '%' }, grid: { color: '#30363d' } },
+        x: { ticks: { color: '#8b949e' }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+/* ─── STUDENTS ─── */
+function renderStudentTable(filtered) {
+  const data = filtered || allStudents;
+  const tbody = document.getElementById('student-tbody');
+  if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">Keine Daten.</td></tr>'; return; }
+
+  tbody.innerHTML = data.map(s => {
+    const name = s.name || s.code;
+    const trackBadge = s.track
+      ? `<span class="track-badge track-${s.track}">${s.track}</span>`
+      : `<span class="track-badge track-null">—</span>`;
+    const completedDS = s.completedCount || 0;
+    const pct = completedDS / 12 * 100;
+    const pbarColor = pct >= 70 ? 'var(--ok)' : pct >= 40 ? 'var(--warn)' : '#555';
+    const lastAct = s.lastActivity
+      ? new Date(s.lastActivity).toLocaleDateString('de-DE', {day:'2-digit',month:'2-digit'})
+      : '—';
+    const statusDot = s.status === 'never_active'
+      ? '<span class="dot dot-never" title="Noch nie aktiv"></span>'
+      : s.lastActivity && (Date.now() - new Date(s.lastActivity)) < 7 * 86400000
+        ? '<span class="dot dot-ok" title="Aktiv (letzte 7 Tage)"></span>'
+        : '<span class="dot dot-warn" title="Länger nicht aktiv"></span>';
+
+    return `<tr style="cursor:pointer" onclick="showStudentDetail('${s.code}')">
+      <td><strong>${name}</strong><br><span style="color:var(--text2);font-family:monospace;font-size:0.75rem">${s.code}</span></td>
+      <td>${trackBadge}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="pbar" style="width:80px"><div class="pbar-fill" style="width:${pct}%;background:${pbarColor}"></div></div>
+          <span style="font-size:0.8rem">${completedDS}/12</span>
+        </div>
+      </td>
+      <td>${s.avgScore != null ? s.avgScore + '%' : '—'}</td>
+      <td style="font-size:0.8rem;color:var(--text2)">${lastAct}</td>
+      <td>${statusDot}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterStudents() {
+  const q = document.getElementById('student-search').value.toLowerCase();
+  const filtered = q
+    ? allStudents.filter(s => (s.code + ' ' + (s.name||'')).toLowerCase().includes(q))
+    : allStudents;
+  renderStudentTable(filtered);
+}
+
+function showStudentDetail(code) {
+  const s = allStudents.find(x => x.code === code);
+  if (!s) return;
+  const detail = document.getElementById('student-detail');
+  document.getElementById('student-detail-title').textContent =
+    `DS-Detail: ${s.name || s.code} (${s.code})`;
+
+  const dsMap = {};
+  (s.doppelstunden || []).forEach(d => { dsMap[d.dsId] = d; });
+
+  const rows = Array.from({length:12}, (_,i) => {
+    const d = dsMap[i+1];
+    if (!d) return `<tr><td>DS ${i+1}</td><td colspan="5" style="color:var(--text2);font-style:italic">Nicht bearbeitet</td></tr>`;
+    const pct = d.percentage || 0;
+    const color = pct >= 70 ? 'var(--ok)' : pct >= 40 ? 'var(--warn)' : 'var(--danger)';
+    const smileys = ['😟','😕','😐','😊','😄'];
+    const smiley = d.selfRating ? smileys[d.selfRating - 1] : '—';
+    const lastA = d.lastAttempt ? new Date(d.lastAttempt).toLocaleDateString('de-DE') : '—';
+    return `<tr>
+      <td>DS ${i+1}</td>
+      <td>${d.score}/${d.maxScore} (${pct}%)</td>
+      <td><div class="pbar" style="width:100px"><div class="pbar-fill" style="width:${pct}%;background:${color}"></div></div></td>
+      <td>${smiley}</td>
+      <td>${d.completed ? '<span style="color:var(--ok)">✓ Fertig</span>' : '<span style="color:var(--text2)">—</span>'}</td>
+      <td style="font-size:0.8rem;color:var(--text2)">${lastA} (${d.attemptCount}×)</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('student-detail-body').innerHTML = `
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>DS</th><th>Score</th><th>Bar</th><th>Smiley</th><th>Status</th><th>Letzte Aktivität</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  detail.style.display = 'block';
+  detail.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+/* ─── HEATMAP ─── */
+function renderHeatmap() {
+  // DS header
+  const hdrEl = document.getElementById('hm-ds-headers');
+  if (hdrEl) hdrEl.outerHTML = '<div class="ds-grid" style="aspect-ratio:unset" id="hm-ds-headers">' +
+    Array.from({length:12}, (_,i) => `<div style="text-align:center;font-size:0.7rem;color:var(--text2)">DS${i+1}</div>`).join('') +
+    '</div>';
+
+  const body = document.getElementById('heatmap-body');
+  if (!allStudents.length) { body.innerHTML = '<div class="empty">Noch keine Daten.</div>'; return; }
+
+  body.innerHTML = allStudents.map(s => {
+    const dsMap = {};
+    (s.doppelstunden || []).forEach(d => { dsMap[d.dsId] = d; });
+    const cells = Array.from({length:12}, (_,i) => {
+      const d = dsMap[i+1];
+      if (!d) return `<div class="ds-cell" style="background:var(--surface2);color:var(--text2)" title="DS ${i+1}: nicht bearbeitet">—</div>`;
+      const pct = d.percentage || 0;
+      const bg = pctColor(pct);
+      const textColor = pct > 50 ? '#000' : '#fff';
+      const check = d.completed ? '✓' : '';
+      return `<div class="ds-cell" style="background:${bg};color:${textColor}" title="DS ${i+1}: ${pct}% ${d.completed?'(fertig)':''}">${check || pct}</div>`;
+    }).join('');
+
+    const name = (s.name || s.code).slice(0, 12);
+    return `<div style="display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:center;margin-bottom:4px">
+      <div style="font-size:0.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2)" title="${s.name || s.code}">${name}</div>
+      <div class="ds-grid">${cells}</div>
+    </div>`;
+  }).join('');
+}
+
+function pctColor(pct) {
+  if (pct >= 80) return '#1a6b3a';
+  if (pct >= 60) return '#3fb950';
+  if (pct >= 40) return '#d29922';
+  if (pct >= 20) return '#f0883e';
+  return '#f85149';
+}
+
+/* ─── CODES ─── */
+async function loadCodes() {
+  const el = document.getElementById('codes-list');
+  el.innerHTML = '<div class="loading">Lade …</div>';
+  try {
+    const codes = await apiFetch('/codes.php');
+    if (!codes.length) { el.innerHTML = '<div class="empty">Noch keine Codes.</div>'; return; }
+    el.innerHTML = `<div style="overflow-x:auto"><table class="data-table">
+      <thead><tr><th>Code</th><th>Name</th><th>Erstellt</th><th>Aktion</th></tr></thead>
+      <tbody>${codes.map(c => `<tr>
+        <td style="font-family:monospace;font-weight:700">${c.code}</td>
+        <td>${c.student_name || '—'}</td>
+        <td style="font-size:0.8rem;color:var(--text2)">${c.added || '—'}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteCode('${c.code}')">🗑 Löschen</button></td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+  } catch(e) { el.innerHTML = '<div class="empty">Fehler: ' + e.message + '</div>'; }
+}
+
+async function addCode() {
+  const code = document.getElementById('new-code').value.trim();
+  const name = document.getElementById('new-name').value.trim();
+  if (!code) { toast('Code eingeben!'); return; }
+  try {
+    await apiFetch('/codes.php', { method: 'POST', body: JSON.stringify({action:'add', code, name}) });
+    document.getElementById('new-code').value = '';
+    document.getElementById('new-name').value = '';
+    toast('✅ Code hinzugefügt: ' + code);
+    loadCodes();
+  } catch(e) { toast('❌ ' + e.message); }
+}
+
+async function deleteCode(code) {
+  if (!confirm(`Code "${code}" wirklich löschen?`)) return;
+  try {
+    await apiFetch('/codes.php', { method: 'POST', body: JSON.stringify({action:'delete', code}) });
+    toast('🗑 Code gelöscht: ' + code);
+    loadCodes();
+  } catch(e) { toast('❌ ' + e.message); }
+}
+
+async function bulkImport() {
+  const lines = document.getElementById('bulk-input').value.split('\n')
+    .map(l => l.trim()).filter(Boolean);
+  if (!lines.length) { toast('Nichts zum Importieren.'); return; }
+
+  const codes = lines.map(line => {
+    const parts = line.split(/\s+/);
+    return { code: parts[0].toUpperCase().replace(/[^A-Z0-9_\-]/g,''), name: parts.slice(1).join(' ') };
+  }).filter(c => c.code);
+
+  try {
+    const r = await apiFetch('/codes.php', { method: 'POST', body: JSON.stringify({action:'bulk', codes}) });
+    document.getElementById('bulk-input').value = '';
+    toast(`✅ ${r.added} Codes importiert`);
+    loadCodes();
+  } catch(e) { toast('❌ ' + e.message); }
+}
+
+/* ─── TOAST ─── */
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
