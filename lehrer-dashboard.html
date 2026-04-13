@@ -328,8 +328,17 @@ function clearKey() {
 async function apiFetch(path, opts = {}) {
   const k = getKey();
   const headers = {'X-API-Key': k, 'Content-Type': 'application/json', ...(opts.headers || {})};
-  const r = await fetch(API_BASE + path, {...opts, headers});
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  let r;
+  try {
+    r = await fetch(API_BASE + path, {...opts, headers});
+  } catch(e) {
+    throw new Error('Server nicht erreichbar — bist du online?');
+  }
+  if (!r.ok) {
+    let msg = `HTTP ${r.status}`;
+    try { const j = await r.json(); if (j.error) msg = j.error; } catch(_){}
+    throw new Error(msg);
+  }
   return r.json();
 }
 
@@ -555,13 +564,18 @@ async function addCode() {
   const code = document.getElementById('new-code').value.trim();
   const name = document.getElementById('new-name').value.trim();
   if (!code) { toast('Code eingeben!'); return; }
+  if (!getKey()) { toast('❌ Zuerst API-Key oben eingeben!'); return; }
   try {
-    await apiFetch('/codes.php', { method: 'POST', body: JSON.stringify({action:'add', code, name}) });
+    const r = await apiFetch('/codes.php', { method: 'POST', body: JSON.stringify({action:'add', code, name}) });
+    if (r.error) { toast('❌ ' + r.error); return; }
     document.getElementById('new-code').value = '';
     document.getElementById('new-name').value = '';
     toast('✅ Code hinzugefügt: ' + code);
     loadCodes();
-  } catch(e) { toast('❌ ' + e.message); }
+  } catch(e) {
+    const msg = e.message.includes('401') ? 'API-Key falsch!' : e.message;
+    toast('❌ ' + msg);
+  }
 }
 
 async function deleteCode(code) {
@@ -574,6 +588,7 @@ async function deleteCode(code) {
 }
 
 async function bulkImport() {
+  if (!getKey()) { toast('❌ Zuerst API-Key oben eingeben!'); return; }
   const lines = document.getElementById('bulk-input').value.split('\n')
     .map(l => l.trim()).filter(Boolean);
   if (!lines.length) { toast('Nichts zum Importieren.'); return; }
@@ -585,10 +600,14 @@ async function bulkImport() {
 
   try {
     const r = await apiFetch('/codes.php', { method: 'POST', body: JSON.stringify({action:'bulk', codes}) });
+    if (r.error) { toast('❌ ' + r.error); return; }
     document.getElementById('bulk-input').value = '';
     toast(`✅ ${r.added} Codes importiert`);
     loadCodes();
-  } catch(e) { toast('❌ ' + e.message); }
+  } catch(e) {
+    const msg = e.message.includes('401') ? 'API-Key falsch!' : e.message;
+    toast('❌ ' + msg);
+  }
 }
 
 /* ─── TOAST ─── */

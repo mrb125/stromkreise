@@ -346,8 +346,17 @@ body {
   font-size: 0.88rem; font-weight: 700; color: var(--text);
   line-height: 1.3;
 }
+.ds-card .ds-thema {
+  font-size: 0.72rem; font-weight: 600; color: var(--track-color);
+  margin-bottom: 2px; opacity: 0.85;
+}
 .ds-card .ds-physik {
   font-size: 0.72rem; color: var(--text-muted); line-height: 1.4;
+}
+.ds-card .ds-frage {
+  font-size: 0.72rem; color: var(--text-muted); line-height: 1.4;
+  font-style: italic; margin-top: 4px; padding-top: 4px;
+  border-top: 1px solid var(--border); opacity: 0.8;
 }
 
 /* ═══════════════════════════════════════════
@@ -850,7 +859,9 @@ body {
 }
 [data-track="blackout"] .ds-card { background:#22223a; color:#e0e0e0; border-left-color:#ffd60a; box-shadow:0 2px 12px rgba(0,0,0,0.3); }
 [data-track="blackout"] .ds-card .ds-title { color:#f0f0f0; }
+[data-track="blackout"] .ds-card .ds-thema { color:#ffd60a; }
 [data-track="blackout"] .ds-card .ds-physik { color:#999; }
+[data-track="blackout"] .ds-card .ds-frage { color:#bbb; border-top-color:#444; }
 [data-track="blackout"] .ds-card:hover { box-shadow:0 4px 20px rgba(255,214,10,0.15); border-left-color:#ffe44d; }
 [data-track="blackout"] .mission-story { background:#1e1e35; color:#ccc; border:1px solid rgba(255,214,10,0.15); }
 [data-track="blackout"] .mission-story .ms-text { color:#ccc; }
@@ -931,7 +942,9 @@ body {
 }
 [data-track="raum"] .ds-card { background:linear-gradient(135deg,#1a1045,#241560); color:#d0d0f0; border-left-color:var(--track-light); box-shadow:0 2px 12px rgba(58,12,163,0.3); }
 [data-track="raum"] .ds-card .ds-title { color:#e0e0ff; }
+[data-track="raum"] .ds-card .ds-thema { color:#7b8bff; }
 [data-track="raum"] .ds-card .ds-physik { color:#8888bb; }
+[data-track="raum"] .ds-card .ds-frage { color:#9999cc; border-top-color:#3a3a6a; }
 [data-track="raum"] .ds-card:hover { box-shadow:0 4px 20px rgba(67,97,238,0.25); }
 [data-track="raum"] .mission-story { background:#1a1045; color:#c0c0e0; border:1px solid rgba(67,97,238,0.2); }
 [data-track="raum"] .mission-story .ms-text { color:#b0b0d0; }
@@ -2016,7 +2029,9 @@ function renderDashboard() {
         <span class="ds-status">${done ? '✅' : (d.id === state.currentDS ? '◉' : '○')}</span>
       </div>
       <div class="ds-title">${trackData.titel}</div>
+      <div class="ds-thema">${d.physik.thema}</div>
       <div class="ds-physik">${d.physik.kurz}</div>
+      <div class="ds-frage">❓ ${trackData.frage}</div>
     </div>`;
   });
   html += '</div>';
@@ -2037,7 +2052,9 @@ function renderDashboard() {
         <span class="ds-status">${done ? '✅' : (d.id === state.currentDS ? '◉' : '○')}</span>
       </div>
       <div class="ds-title">${trackData.titel}</div>
+      <div class="ds-thema">${d.physik.thema}</div>
       <div class="ds-physik">${d.physik.kurz}</div>
+      <div class="ds-frage">❓ ${trackData.frage}</div>
     </div>`;
   });
   html += '</div>';
